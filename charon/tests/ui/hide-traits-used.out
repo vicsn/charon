@@ -1,0 +1,28 @@
+error: Error during trait resolution: Could not find a clause for `Binder { value: <T as Random>, bound_vars: [] }` in the item parameters
+  --> tests/ui/hide-traits-used.rs:13:1
+   |
+13 | / pub fn direct<T: Random>(seed: T::Seed) -> T {
+14 | |     T::random(seed)
+15 | | }
+   | |_^
+
+
+thread 'rustc' panicked at rustc_trait_elaboration/src/item_ref.rs:396:27:
+range start index 1 out of range for slice of length 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: The frontend panicked when translating `Binder { value: ([FnDef(test_crate::Random::random, Binder { value: [T/#0], bound_vars: [] })], []), bound_vars: [] }`.
+  --> tests/ui/hide-traits-used.rs:14:5
+   |
+14 |     T::random(seed)
+   |     ^^^^^^^^^
+
+
+thread 'rustc' panicked at rustc_trait_elaboration/src/item_ref.rs:396:27:
+range start index 1 out of range for slice of length 0
+error: The frontend panicked when translating `<D as std::fmt::Display>::fmt`.
+  --> tests/ui/hide-traits-used.rs:18:5
+   |
+18 |     d.fmt(f)
+   |     ^^^^^^^^
+
+ERROR Charon failed to translate this code (3 errors)
