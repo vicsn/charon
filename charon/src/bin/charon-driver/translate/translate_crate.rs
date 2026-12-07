@@ -1154,7 +1154,16 @@ pub fn translate<'tcx>(
         translate_options
             .hide_traits
             .iter()
-            .flat_map(|pat| super::resolve_path::def_path_def_ids(&hax_state, pat, true).unwrap())
+            .flat_map(|pat| {
+                super::resolve_path::def_path_def_ids(&hax_state, pat, true).unwrap_or_else(|err| {
+                    register_error!(
+                        error_ctx,
+                        no_crate,
+                        "failed to resolve hidden trait `{pat}`: {err}"
+                    );
+                    vec![]
+                })
+            })
             .collect()
     };
     let hax_state = hax::state::State::new(

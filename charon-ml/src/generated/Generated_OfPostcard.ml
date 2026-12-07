@@ -2163,6 +2163,7 @@ and cli_options_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
      let* duplicate_defaulted_methods = bool_of_postcard ctx st in
      let* lift_associated_types = list_of_postcard string_of_postcard ctx st in
      let* hide_marker_traits = bool_of_postcard ctx st in
+     let* hide_traits = list_of_postcard string_of_postcard ctx st in
      let* hide_allocator = bool_of_postcard ctx st in
      let* no_doc_comments = bool_of_postcard ctx st in
      let* remove_unused_clauses = bool_of_postcard ctx st in
@@ -2231,6 +2232,7 @@ and cli_options_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
           duplicate_defaulted_methods;
           lift_associated_types;
           hide_marker_traits;
+          hide_traits;
           hide_allocator;
           no_doc_comments;
           remove_unused_clauses;
