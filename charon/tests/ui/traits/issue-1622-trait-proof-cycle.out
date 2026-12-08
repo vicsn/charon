@@ -1,0 +1,23 @@
+
+thread 'rustc' panicked at src/bin/charon-driver/frontend/types/new/item_ref.rs:160:27:
+The reference to `test_crate::Op` with arguments `[W<F>]` contains itself through its trait proofs
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: The frontend panicked when translating `test_crate::f`.
+  --> tests/ui/traits/issue-1622-trait-proof-cycle.rs:11:1
+   |
+11 | / pub fn f<F>()
+12 | | where
+13 | |     W<F>: Op,
+14 | |     u8: Tr<F, <W<F> as Op>::Out>,
+   | |_________________________________^
+
+error: Item `test_crate::f` caused errors; ignoring.
+  --> tests/ui/traits/issue-1622-trait-proof-cycle.rs:11:1
+   |
+11 | / pub fn f<F>()
+12 | | where
+13 | |     W<F>: Op,
+14 | |     u8: Tr<F, <W<F> as Op>::Out>,
+   | |_________________________________^
+
+ERROR Charon failed to translate this code (2 errors)
