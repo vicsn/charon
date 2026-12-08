@@ -1,0 +1,57 @@
+error: Error during trait resolution: Could not find a clause for `Binder { value: <T as Random>, bound_vars: [] }` in the item parameters (this trait is hidden, so its clauses were removed)
+  --> tests/ui/hide-traits-used.rs:13:1
+   |
+13 | / pub fn direct<T: Random>(seed: T::Seed) -> T {
+14 | |     T::random(seed)
+15 | | }
+   | |_^
+
+error: Error during trait resolution: Could not find a clause for `Binder { value: <T as Random>, bound_vars: [] }` in the item parameters (this trait is hidden, so its clauses were removed)
+  --> tests/ui/hide-traits-used.rs:14:5
+   |
+14 |     T::random(seed)
+   |     ^^^^^^^^^
+
+error: Error during trait resolution: Could not find a clause for `Binder { value: <T as Random>, bound_vars: [] }` in the item parameters (this trait is hidden, so its clauses were removed)
+  --> tests/ui/hide-traits-used.rs:14:5
+   |
+14 |     T::random(seed)
+   |     ^^^^^^^^^^^^^^^
+
+error: Error during trait resolution: Could not find a clause for `Binder { value: <T as Random>, bound_vars: [] }` in the item parameters (this trait is hidden, so its clauses were removed)
+  --> tests/ui/hide-traits-used.rs:14:5
+   |
+14 |     T::random(seed)
+   |     ^^^^^^^^^^^^^^^
+
+error: Error during trait resolution: Could not find a clause for `Binder { value: <T as Random>, bound_vars: [] }` in the item parameters (this trait is hidden, so its clauses were removed)
+  --> tests/ui/hide-traits-used.rs:14:19
+   |
+14 |     T::random(seed)
+   |                   ^
+
+error: Error during trait resolution: Could not find a clause for `Binder { value: <T as Random>, bound_vars: [] }` in the item parameters (this trait is hidden, so its clauses were removed)
+  --> tests/ui/hide-traits-used.rs:15:1
+   |
+15 | }
+   | ^
+
+error: Error during trait resolution: Could not find a clause for `Binder { value: <T as Random>, bound_vars: [] }` in the item parameters (this trait is hidden, so its clauses were removed)
+  --> tests/ui/hide-traits-used.rs:15:1
+   |
+15 | }
+   | ^
+
+error: Error during trait resolution: Could not find a clause for `Binder { value: <D as std::fmt::Display>, bound_vars: [] }` in the item parameters (this trait is hidden, so its clauses were removed)
+  --> tests/ui/hide-traits-used.rs:18:5
+   |
+18 |     d.fmt(f)
+   |     ^^^^^^^^
+
+error: Error during trait resolution: Could not find a clause for `Binder { value: <D as std::fmt::Display>, bound_vars: [] }` in the item parameters (this trait is hidden, so its clauses were removed)
+  --> tests/ui/hide-traits-used.rs:18:5
+   |
+18 |     d.fmt(f)
+   |     ^^^^^^^^
+
+ERROR Charon failed to translate this code (9 errors)

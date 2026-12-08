@@ -533,9 +533,16 @@ impl<'tcx, Id: ItemId> PredicateSearcher<'tcx, Id> {
                         TraitProofKind::Dyn(proof)
                     }
                     None => {
-                        let msg = format!(
+                        let mut msg = format!(
                             "Could not find a clause for `{tref:?}` in the item parameters"
                         );
+                        if elab_ctx
+                            .bounds_options()
+                            .remove_traits
+                            .contains(&trait_def_id)
+                        {
+                            msg += " (this trait is hidden, so its clauses were removed)";
+                        }
                         return error(msg);
                     }
                 }

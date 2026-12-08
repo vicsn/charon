@@ -1153,7 +1153,16 @@ pub fn translate<'tcx>(
             .hide_traits
             .iter()
             .flat_map(|pat| {
-                super::resolve_path::def_path_def_ids(&frontend_state, pat, true).unwrap()
+                super::resolve_path::def_path_def_ids(&frontend_state, pat, true).unwrap_or_else(
+                    |err| {
+                        register_error!(
+                            error_ctx,
+                            no_crate,
+                            "failed to resolve hidden trait `{pat}`: {err}"
+                        );
+                        vec![]
+                    },
+                )
             })
             .collect()
     };

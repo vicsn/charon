@@ -33,6 +33,20 @@ Note that today this is implemented by calling `IndexMap::remove` to remove the 
 newtype-indexed maps we have in Charon, which can cause annoying footguns. See
 https://github.com/AeneasVerif/charon/issues/490.
 
+## `--hide-traits`
+
+This option takes a pattern, and removes mentions of the matching traits from the output crate the
+same way `--hide-marker-traits` does: trait clauses and supertrait bounds on these traits disappear,
+and the traits and their impls are not translated. This is meant for traits that the translated
+code requires but never actually uses, e.g. `Debug` or `Hash` bounds on a type parameter. The
+pattern must use the path where the trait is defined, e.g. `core::fmt::Debug` rather than
+`std::fmt::Debug`: the clauses are found either way, but the trait and its impls are hidden by
+name.
+
+Using an item of a hidden trait through a removed clause (e.g. calling `x.fmt(f)` on `x: T` with
+`T: Display` hidden) is an error, so hiding a trait cannot silently drop a dependency of the
+translated code. Uses inside bodies that aren't translated (e.g. opaque functions) are not checked.
+
 ## `--remove-associated-types`
 
 This option takes a pattern, and transforms the associated types of all the traits that match the

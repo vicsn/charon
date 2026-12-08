@@ -23,6 +23,8 @@ pub struct TomlConfig {
     #[serde(default)]
     pub hide_marker_traits: bool,
     #[serde(default)]
+    pub hide_traits: Vec<String>,
+    #[serde(default)]
     pub include: Vec<String>,
     #[serde(default)]
     pub opaque: Vec<String>,
@@ -54,6 +56,7 @@ impl TomlConfig {
         config.start_from_global_ctors |= self.start_from_global_ctors;
         config.start_from_entry_point |= self.start_from_entry_point;
         config.hide_marker_traits |= self.hide_marker_traits;
+        config.hide_traits.extend(self.hide_traits);
         config.include.extend(self.include);
         config.opaque.extend(self.opaque);
         config.exclude.extend(self.exclude);
