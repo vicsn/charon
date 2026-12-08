@@ -103,8 +103,9 @@ mod base {
         pub full_defs: HashMap<Option<ty::GenericArgs<'tcx>>, Arc<FullDef<'tcx>>>,
         /// Cache the `Ty` translations.
         pub tys: HashMap<ty::Ty<'tcx>, Ty<'tcx>>,
-        /// Cache the `ItemRef` translations. This is fast because `GenericArgs` is interned.
-        pub item_refs: HashMap<ItemRefKey<'tcx, DefId>, ItemRef<'tcx>>,
+        /// Cache the `ItemRef` translations. This is fast because `GenericArgs` is interned. The
+        /// value is `None` while the translation is in progress, which lets us detect cycles.
+        pub item_refs: HashMap<ItemRefKey<'tcx, DefId>, Option<ItemRef<'tcx>>>,
         /// Cache of trait refs to resolved trait proofs.
         pub trait_proofs:
             HashMap<ty::PolyTraitRef<'tcx>, crate::frontend::traits::TraitProof<'tcx>>,

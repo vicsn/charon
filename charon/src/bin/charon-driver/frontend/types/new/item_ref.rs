@@ -150,9 +150,21 @@ impl<'tcx> ItemRef<'tcx> {
         assoc_item_resolution: AssocItemResolution,
     ) -> ItemRef<'tcx> {
         let key = (frontend_def_id.clone(), generics, assoc_item_resolution);
-        if let Some(item) = s.with_cache(|cache| cache.item_refs.get(&key).cloned()) {
-            return item;
+        match s.with_cache(|cache| cache.item_refs.get(&key).cloned()) {
+            Some(Some(item)) => return item,
+            // The reference contains itself, e.g. because a trait proof required to mention it
+            // uses a where-clause that mentions it (see `traits/issue-1622-trait-proof-cycle.rs`).
+            // We can't represent the resulting infinite term, so we panic instead of overflowing
+            // the stack. Note: any panic leaves `None` for the references in progress. Translating
+            // one of them again panics here, where it would have panicked anyway.
+            Some(None) => panic!(
+                "The reference to `{frontend_def_id:?}` with arguments `{}` \
+                contains itself through its trait proofs",
+                generics.print_as_list()
+            ),
+            None => {}
         }
+        s.with_cache(|cache| cache.item_refs.insert(key.clone(), None));
 
         // Don't resolve if the DefId isn't real.
         let is_real_def_id = frontend_def_id.as_real_def_id().is_some();
@@ -196,7 +208,7 @@ impl<'tcx> ItemRef<'tcx> {
         };
 
         s.with_cache(|cache| {
-            cache.item_refs.insert(key, item.clone());
+            cache.item_refs.insert(key, Some(item.clone()));
         });
         item
     }

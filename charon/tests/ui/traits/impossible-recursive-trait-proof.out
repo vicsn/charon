@@ -1,3 +1,17 @@
 
-thread 'rustc' has overflowed its stack
-fatal runtime error: stack overflow, aborting
+thread 'rustc' panicked at src/bin/charon-driver/frontend/types/new/item_ref.rs:160:27:
+The reference to `test_crate::Trait` with arguments `[T, <T as HasAssoc>::Assoc]` contains itself through its trait proofs
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: The frontend panicked when translating `test_crate::foo`.
+ --> tests/ui/traits/impossible-recursive-trait-proof.rs:8:1
+  |
+8 | fn foo<T: Trait<<T as HasAssoc>::Assoc>>() {}
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: Item `test_crate::foo` caused errors; ignoring.
+ --> tests/ui/traits/impossible-recursive-trait-proof.rs:8:1
+  |
+8 | fn foo<T: Trait<<T as HasAssoc>::Assoc>>() {}
+  | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+ERROR Charon failed to translate this code (2 errors)
