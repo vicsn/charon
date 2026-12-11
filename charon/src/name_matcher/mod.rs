@@ -276,9 +276,9 @@ impl PatElem {
                     && pat_ident == builtin.ident()
                     && PatTy::matches_generics(ctx, generics, args)
             }
-            (PatElem::Impl(_pat), PathElem::Impl(ImplElem::Ty(..))) => {
-                // TODO
-                false
+            (PatElem::Impl(pat), PathElem::Impl(ImplElem::Ty(ty))) => {
+                // An inherent impl block is identified by its self type.
+                pat.matches_ty(ctx, &ty.skip_binder)
             }
             (PatElem::Impl(pat), PathElem::Impl(ImplElem::Trait { impl_trait, .. })) => {
                 let impl_trait = &impl_trait.skip_binder;

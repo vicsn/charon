@@ -84,6 +84,10 @@ struct Generic<T> {
 impl<T> Generic<T> {
     #[pattern::pass("test_crate::_::new")]
     #[pattern::pass("_::_::new")]
+    #[pattern::pass("test_crate::{impl test_crate::Generic<_>}::new")]
+    #[pattern::pass("test_crate::{test_crate::Generic<_>}::new")]
+    #[pattern::pass("test_crate::{_}::new")]
+    #[pattern::pass("{impl test_crate::Generic<_>}::new")]
     #[pattern::fail("test_crate::{impl test_crate::Trait<_> for _}::new")]
     #[pattern::fail("test_crate::{impl test_crate::Generic<_, _>}::new")]
     #[pattern::fail("test_crate::{test_crate::Generic<u8>}::new")]
@@ -133,6 +137,8 @@ impl Outer for () {
 }
 
 impl Generic<u8> {
+    #[pattern::pass("test_crate::{test_crate::Generic<u8>}::on_u8")]
+    #[pattern::pass("test_crate::{test_crate::Generic<_>}::on_u8")]
     #[pattern::fail("test_crate::{test_crate::Generic<bool>}::on_u8")]
     #[pattern::fail("test_crate::{test_crate::GenericAlias}::on_u8")]
     fn on_u8(&self) {}
@@ -146,5 +152,6 @@ trait Dyn {}
 impl dyn Dyn {
     // `{test_crate::Dyn}` is an impl of the trait `Dyn`, not this inherent impl.
     #[pattern::fail("test_crate::{test_crate::Dyn}::on_dyn")]
+    #[pattern::pass("test_crate::{_}::on_dyn")]
     fn on_dyn(&self) {}
 }

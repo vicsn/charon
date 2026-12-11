@@ -203,6 +203,10 @@ where
 // Full name: test_crate::{Generic<T>[TraitClause0]}::new
 #[pattern::pass("test_crate::_::new")]
 #[pattern::pass("_::_::new")]
+#[pattern::pass("test_crate::{impl test_crate::Generic<_>}::new")]
+#[pattern::pass("test_crate::{test_crate::Generic<_>}::new")]
+#[pattern::pass("test_crate::{_}::new")]
+#[pattern::pass("{impl test_crate::Generic<_>}::new")]
 #[pattern::fail("test_crate::{impl test_crate::Trait<_> for _}::new")]
 #[pattern::fail("test_crate::{impl test_crate::Generic<_, _>}::new")]
 #[pattern::fail("test_crate::{test_crate::Generic<u8>}::new")]
@@ -349,6 +353,8 @@ impl "impl_Inner_for_Local" Inner for Local {
 }
 
 // Full name: test_crate::{Generic<u8>[{built_in impl Sized for u8}]}::on_u8
+#[pattern::pass("test_crate::{test_crate::Generic<u8>}::on_u8")]
+#[pattern::pass("test_crate::{test_crate::Generic<_>}::on_u8")]
 #[pattern::fail("test_crate::{test_crate::Generic<bool>}::on_u8")]
 #[pattern::fail("test_crate::{test_crate::GenericAlias}::on_u8")]
 fn on_u8<'_0>(self: &'_0 Generic<u8>[{built_in impl Sized for u8}])
@@ -382,6 +388,7 @@ struct test_crate::Dyn::{vtable} {
 
 // Full name: test_crate::{(dyn Dyn + 'static)}::on_dyn
 #[pattern::fail("test_crate::{test_crate::Dyn}::on_dyn")]
+#[pattern::pass("test_crate::{_}::on_dyn")]
 fn on_dyn<'_0>(self: &'_0 (dyn Dyn + 'static))
 {
     let mut _0: (); // return
