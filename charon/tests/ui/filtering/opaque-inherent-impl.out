@@ -1,0 +1,371 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    proof ImpliedClause0: (Self: Sized)
+    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::cmp::PartialEq
+#[lang_item(PartialEq)]
+#[diagnostic_item("PartialEq")]
+pub trait PartialEq<Self, Rhs>
+{
+    fn eq<'_0_1, '_1_1, Outlives0: (Self: '_0_1), Outlives1: (Rhs: '_1_1)>;
+    vtable: core::cmp::PartialEq::{vtable}<Rhs>
+}
+
+// Full name: core::cmp::Eq
+#[lang_item(Eq)]
+#[diagnostic_item("Eq")]
+pub trait Eq<Self>
+{
+    proof ImpliedClause0: (Self: PartialEq<Self>)
+    non-dyn-compatible
+}
+
+// Full name: core::cmp::Ordering
+#[lang_item(OrderingEnum)]
+pub enum Ordering {
+    Less,
+    Equal,
+    Greater,
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T>
+where
+    TraitClause0: (T: Sized),
+{
+    None,
+    Some { _0: T },
+}
+
+// Full name: core::cmp::PartialOrd
+#[lang_item(PartialOrd)]
+#[diagnostic_item("PartialOrd")]
+pub trait PartialOrd<Self, Rhs>
+{
+    proof ImpliedClause0: (Self: PartialEq<Rhs>)
+    fn partial_cmp<'_0_1, '_1_1, Outlives0: (Self: '_0_1), Outlives1: (Rhs: '_1_1)>;
+    vtable: core::cmp::PartialOrd::{vtable}<Rhs>
+}
+
+// Full name: core::cmp::Ord
+#[diagnostic_item("Ord")]
+pub trait Ord<Self>
+{
+    proof ImpliedClause0: (Self: Eq)
+    proof ImpliedClause1: (Self: PartialOrd<Self>)
+    fn cmp<'_0_1, '_1_1, Outlives0: (Self: '_0_1), Outlives1: (Self: '_1_1)>;
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: core::hash::Hasher
+pub trait Hasher<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    fn finish<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn write<'_0_1, '_1_1, Outlives0: (Self: '_0_1)>;
+    vtable: core::hash::Hasher::{vtable}
+}
+
+// Full name: core::hash::Hash
+#[diagnostic_item("Hash")]
+pub trait Hash<Self>
+{
+    fn hash<'_0_1, '_1_1, H, TraitClause0_1: (H: Sized), TraitClause1_1: (H: Hasher), Outlives0: (Self: '_0_1), Outlives1: (H: '_1_1)>;
+    non-dyn-compatible
+}
+
+// Full name: core::marker::Send
+#[lang_item(Send)]
+#[diagnostic_item("Send")]
+pub unsafe auto trait Send<Self>
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::marker::Sync
+#[lang_item(Sync)]
+#[diagnostic_item("Sync")]
+pub unsafe auto trait Sync<Self>
+
+// Full name: core::marker::Freeze
+#[lang_item(Freeze)]
+pub unsafe auto trait Freeze<Self>
+
+// Full name: core::marker::Unpin
+#[lang_item(Unpin)]
+pub auto trait Unpin<Self>
+
+// Full name: core::num::{u32}::wrapping_add
+pub fn wrapping_add(self: u32, rhs: u32) -> u32
+{
+    let mut _0: u32; // return
+    let self: u32; // arg #1
+    let rhs: u32; // arg #2
+    let mut _3: u32; // anonymous local
+    let mut _4: u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(_3)
+    _3 = copy self
+    storage_live(_4)
+    _4 = copy rhs
+    _0 = move _3 wrap.+ move _4
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(rhs)
+    storage_dead(self)
+    return
+}
+
+// Full name: core::ptr::metadata::Pointee
+#[lang_item(PointeeTrait)]
+pub trait Pointee<Self>
+{
+    proof ImpliedClause0: (Self::Metadata: Sized)
+    proof ImpliedClause1: (Self::Metadata: Debug)
+    proof ImpliedClause2: (Self::Metadata: Copy)
+    proof ImpliedClause3: (Self::Metadata: Send)
+    proof ImpliedClause4: (Self::Metadata: Sync)
+    proof ImpliedClause5: (Self::Metadata: Ord)
+    proof ImpliedClause6: (Self::Metadata: Hash)
+    proof ImpliedClause7: (Self::Metadata: Unpin)
+    proof ImpliedClause8: (Self::Metadata: Freeze)
+    type Metadata
+    non-dyn-compatible
+}
+
+// Full name: core::ptr::metadata::metadata
+pub fn metadata<T>(_1: *const T) -> {built_in impl Pointee for T}::Metadata
+= <opaque>
+
+// Full name: core::slice::{[T]}::len
+#[lang_item(SliceLen)]
+pub fn len<'_0, T>(self: &'_0 [T]) -> usize
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+{
+    let mut _0: usize; // return
+    let self: &'1 [T]; // arg #1
+    let mut _2: *const [T]; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    _2 = &raw const (*self) with_metadata(read self.metadata)
+    _0 = metadata<[T]>(move _2)
+    ↳⚡ storage_dead(self)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(self)
+    return
+}
+
+struct (_,)<A> {
+    _0: A,
+}
+
+// Full name: test_crate::Key
+pub struct Key {
+    g: u32,
+}
+
+// Full name: test_crate::{Key}::add
+pub fn add<'_0>(_1: &'_0 Key, _2: u32) -> u32
+= <opaque>
+
+pub fn test_crate::{Key}::get<'_0>(_1: &'_0 Key) -> u32
+= <opaque>
+
+// Full name: test_crate::{Key}::mk::{closure}
+opaque type {closure}<'_0>
+
+// Full name: test_crate::{Key}::mk
+pub fn mk<'_0>(_1: &'_0 Key) -> {closure}<'_>
+= <opaque>
+
+// Full name: test_crate::{Key}::mk::{impl FnOnce<(u32,)> for {closure}<'_0>}::call_once
+extern "rust-call" fn call_once<'_0>(_1: {closure}<'_0>, _2: (u32,)) -> u32
+= <opaque>
+
+// Full name: test_crate::{Key}::transparent
+pub fn transparent<'_0>(self: &'_0 Key) -> u32
+{
+    let mut _0: u32; // return
+    let self: &'1 Key; // arg #1
+
+    storage_live(_0)
+    _0 = copy (*self).g
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::Gen
+pub struct Gen<T>
+where
+    TraitClause0: (T: Sized),
+{
+    _0: T,
+}
+
+// Full name: test_crate::{Gen<u8>[{built_in impl Sized for u8}]}::on_u8
+pub fn on_u8<'_0>(_1: &'_0 Gen<u8>[{built_in impl Sized for u8}]) -> u8
+= <opaque>
+
+// Full name: test_crate::{Gen<bool>[{built_in impl Sized for bool}]}::on_bool
+pub fn on_bool<'_0>(self: &'_0 Gen<bool>[{built_in impl Sized for bool}]) -> bool
+{
+    let mut _0: bool; // return
+    let self: &'1 Gen<bool>[{built_in impl Sized for bool}]; // arg #1
+
+    storage_live(_0)
+    _0 = copy (*self)._0
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{Gen<T>[TraitClause0]}::on_any
+pub fn on_any<'_0, T>(self: &'_0 Gen<T>[TraitClause0]) -> &'_0 T
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+{
+    let mut _0: &'1 T; // return
+    let self: &'3 Gen<T>[TraitClause0]; // arg #1
+    let _2: &'4 T; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    _2 = &(*self)._0
+    _0 = &(*_2)
+    storage_dead(_2)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::use_builtin
+pub fn use_builtin<'_0>(x: u32, s: &'_0 [u32]) -> usize
+{
+    let mut _0: usize; // return
+    let x: u32; // arg #1
+    let s: &'1 [u32]; // arg #2
+    let mut _3: usize; // anonymous local
+    let mut _4: u32; // anonymous local
+    let mut _5: u32; // anonymous local
+    let mut _6: usize; // anonymous local
+    let mut _7: &'2 [u32]; // anonymous local
+    let mut _8: usize; // anonymous local
+
+    storage_live(_0)
+    storage_live(_8)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = copy x
+    _4 = wrapping_add(move _5, const 1u32)
+    ↳⚡ storage_dead(_8)
+        storage_dead(s)
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_5)
+    _3 = cast<usize>(move _4)
+    storage_dead(_4)
+    storage_live(_6)
+    storage_live(_7)
+    _7 = &(*s) with_metadata(read s.metadata)
+    _6 = len<'6, u32>[{built_in impl Sized for u32}](move _7)
+    ↳⚡ storage_dead(_8)
+        storage_dead(s)
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_7)
+    _8 = copy _3 panic.+ copy _6
+    _0 = move _8
+    storage_dead(_6)
+    storage_dead(_3)
+    storage_dead(_8)
+    storage_dead(s)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::use_gen
+pub fn use_gen<'_0>(a: &'_0 Gen<u8>[{built_in impl Sized for u8}]) -> u8
+{
+    let mut _0: u8; // return
+    let a: &'1 Gen<u8>[{built_in impl Sized for u8}]; // arg #1
+    let mut _2: &'2 Gen<u8>[{built_in impl Sized for u8}]; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    _2 = &(*a)
+    _0 = on_u8<'6>(move _2)
+    ↳⚡ storage_dead(a)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(a)
+    return
+}
+
+// Full name: test_crate::use_mk
+pub fn use_mk<'_0>(k: &'_0 Key) -> u32
+{
+    let mut _0: u32; // return
+    let k: &'1 Key; // arg #1
+    let mut _2: {closure}<'3>; // anonymous local
+    let mut _3: &'4 Key; // anonymous local
+    let mut _4: (u32,); // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = &(*k)
+    _2 = mk<'8>(move _3)
+    ↳⚡ storage_dead(k)
+        unwind_continue
+    storage_dead(_3)
+    storage_live(_4)
+    _4 = (const 1u32,)
+    _0 = call_once<'10>(move _2, move _4)
+    ↳⚡ storage_dead(k)
+        unwind_continue
+    storage_dead(_4)
+    storage_dead(_2)
+    storage_dead(k)
+    return
+}
+
+
+

@@ -1,5 +1,7 @@
 # Final LLBC before serialization:
 
+opaque type core::marker::MetaSized::{vtable}
+
 // Full name: core::marker::MetaSized
 #[fundamental]
 #[lang_item(MetaSized)]
@@ -201,6 +203,13 @@ where
 // Full name: test_crate::{Generic<T>[TraitClause0]}::new
 #[pattern::pass("test_crate::_::new")]
 #[pattern::pass("_::_::new")]
+#[pattern::pass("test_crate::{impl test_crate::Generic<_>}::new")]
+#[pattern::pass("test_crate::{test_crate::Generic<_>}::new")]
+#[pattern::pass("test_crate::{_}::new")]
+#[pattern::pass("{impl test_crate::Generic<_>}::new")]
+#[pattern::fail("test_crate::{impl test_crate::Trait<_> for _}::new")]
+#[pattern::fail("test_crate::{impl test_crate::Generic<_, _>}::new")]
+#[pattern::fail("test_crate::{test_crate::Generic<u8>}::new")]
 fn new<T>(value: T) -> Generic<T>[TraitClause0]
 where
     TraitClause0: (T: Sized),
@@ -341,6 +350,53 @@ impl "impl_Inner_for_Local" Inner for Local {
     proof ImpliedClause0: (Local: MetaSized) = {built_in impl MetaSized for Local}
     fn inner = inner
     non-dyn-compatible
+}
+
+// Full name: test_crate::{Generic<u8>[{built_in impl Sized for u8}]}::on_u8
+#[pattern::pass("test_crate::{test_crate::Generic<u8>}::on_u8")]
+#[pattern::pass("test_crate::{test_crate::Generic<_>}::on_u8")]
+#[pattern::fail("test_crate::{test_crate::Generic<bool>}::on_u8")]
+#[pattern::fail("test_crate::{test_crate::GenericAlias}::on_u8")]
+fn on_u8<'_0>(self: &'_0 Generic<u8>[{built_in impl Sized for u8}])
+{
+    let mut _0: (); // return
+    let self: &'1 Generic<u8>[{built_in impl Sized for u8}]; // arg #1
+
+    storage_live(_0)
+    _0 = ()
+    return
+}
+
+// Full name: test_crate::GenericAlias
+type GenericAlias
+where
+    TraitClause0: (u8: Sized), = Generic<u8>[{built_in impl Sized for u8}]
+
+// Full name: test_crate::Dyn
+trait Dyn<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    vtable: test_crate::Dyn::{vtable}
+}
+
+struct test_crate::Dyn::{vtable} {
+    size: usize,
+    align: usize,
+    drop: unsafe fn<'_0_1>(&'_0_1 mut (dyn Dyn)),
+    super_trait_0: &'static core::marker::MetaSized::{vtable},
+}
+
+// Full name: test_crate::{(dyn Dyn + 'static)}::on_dyn
+#[pattern::fail("test_crate::{test_crate::Dyn}::on_dyn")]
+#[pattern::pass("test_crate::{_}::on_dyn")]
+fn on_dyn<'_0>(self: &'_0 (dyn Dyn + 'static))
+{
+    let mut _0: (); // return
+    let self: &'3 (dyn Dyn + '4); // arg #1
+
+    storage_live(_0)
+    _0 = ()
+    return
 }
 
 

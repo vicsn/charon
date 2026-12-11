@@ -80,7 +80,7 @@ Patterns use a name-matcher syntax (`charon/src/name_matcher/`). Examples:
 
 Patterns are **prefix matches**: `crate::foo` matches `crate::foo`, `crate::foo::bar`, `crate::foo::bar::baz`, etc.[^4]
 
-Currently matching on inherent impl blocks isn't supported, writing `crate::module::_::method` is the standard workaround.
+Inherent impl blocks are matched through their self type: `crate::module::{impl crate::module::Type<_>}::method` and `crate::module::{_}::method` match them. Writing `_` in place of the impl, as in `crate::module::_::method`, also works.
 
 ### Precedence
 
