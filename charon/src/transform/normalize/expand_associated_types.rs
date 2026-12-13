@@ -703,6 +703,80 @@ impl ItemModifications {
     }
 }
 
+/// For each clause, we need to supply types for the new parameters. `replace_path` either
+/// finds the right type in the type constraints, or records that we need to add new
+/// parameters to this item's signature.
+///
+/// Several paths can reach the same trait predicate, e.g. `T: A + B` where `A` and `B` both
+/// have `X` as a parent trait. The trait solver guarantees that they have the same associated
+/// types, so we give a path the type of the first path that reaches its predicate rather than
+/// a new parameter of its own.
+fn replace_clause_paths(
+    krate: &TranslatedCrate,
+    modifications: &mut ItemModifications,
+    params: &GenericParams,
+    clause_paths: Vec<Vec<AssocTypePath>>,
+) {
+    // Each path, with the type it denotes as an associated type of a real trait reference.
+    let mut paths: Vec<(AssocTypePath, Option<Ty>)> = vec![];
+    for (clause, self_paths) in params.trait_clauses.iter().zip(clause_paths) {
+        let trait_id = clause.trait_.skip_binder.id;
+        let clause_path = TraitRefPath::local_clause(clause.clause_id, trait_id);
+        let clause_tref = clause.identity_tref().erase();
+        for self_path in self_paths {
+            let ty = self_path.on_real_tref(krate, clause_tref.clone());
+            paths.push((self_path.on_tref(&clause_path), ty));
+        }
+    }
+    // The predicate and associated type that a path denotes.
+    let key = |ty: &Option<Ty>| match ty.as_ref().map(|ty| ty.kind()) {
+        Some(TyKind::TraitType(tref, type_id, args)) if args.is_empty() => {
+            Some((tref.trait_decl_ref.clone(), *type_id))
+        }
+        _ => None,
+    };
+    // The paths whose types we know come first, so that the others take their types. These
+    // include the paths that the constraints of the clauses' traits give a type, e.g.
+    // `<I::IntoIter as Iterator>::Item = I::Item` for `I: IntoIterator`.
+    let mut representatives: Vec<((TraitDeclRef, AssocTypeId), Ty)> = vec![];
+    for (path, ty) in modifications.type_constraints.iter() {
+        if let BaseClause::Local(DeBruijnVar::Bound(dbid, clause_id)) = path.tref.base
+            && dbid == DeBruijnId::zero()
+            && let Some(clause) = params.trait_clauses.get(clause_id)
+            && let Some(tref) = path
+                .tref
+                .pop_base()
+                .on_real_tref(krate, clause.identity_tref().erase())
+        {
+            let key = (tref.trait_decl_ref.clone(), path.type_id);
+            if !representatives.iter().any(|(k, _)| *k == key) {
+                representatives.push((key, ty));
+            }
+        }
+    }
+    for (path, ty) in &paths {
+        if modifications.type_constraints.find(path).is_some()
+            && let Some(key) = key(ty)
+            && !representatives.iter().any(|(k, _)| *k == key)
+        {
+            representatives.push((key, ty.clone().unwrap()));
+        }
+    }
+    for (path, ty) in paths {
+        if modifications.type_constraints.find(&path).is_none()
+            && let Some(key) = key(&ty)
+        {
+            match representatives.iter().find(|(k, _)| *k == key) {
+                Some((_, rep)) => modifications
+                    .type_constraints
+                    .insert_path(&path, rep.clone()),
+                None => representatives.push((key, ty.unwrap())),
+            }
+        }
+        modifications.replace_path(path);
+    }
+}
+
 struct ComputeItemModifications<'a> {
     ctx: &'a TransformCtx,
     /// Records the modifications for each trait.
@@ -742,12 +816,7 @@ impl<'a> ComputeItemModifications<'a> {
                 .unwrap()
                 .clone();
             let mut modifications = ItemModifications::from_constraint_set(type_constraints, true);
-            for clause in &timpl.generics.trait_clauses {
-                for path in self.compute_extra_params_for_clause(clause, TraitRefPath::local_clause)
-                {
-                    modifications.replace_path(path);
-                }
-            }
+            self.replace_clause_paths(&mut modifications, &timpl.generics);
             modifications
         } else {
             self.compute_non_trait_modifications(item.generic_params())
@@ -782,15 +851,25 @@ impl<'a> ComputeItemModifications<'a> {
         // collect new paths to replace.
         let type_constraints = self.compute_constraint_set(params);
         let mut modifications = ItemModifications::from_constraint_set(type_constraints, true);
-        // For each clause, we need to supply types for the new parameters. `replace_path` either
-        // finds the right type in the type constraints, or records that we need to add new
-        // parameters to this trait's signature.
-        for clause in &params.trait_clauses {
-            for path in self.compute_extra_params_for_clause(clause, TraitRefPath::local_clause) {
-                modifications.replace_path(path);
-            }
-        }
+        self.replace_clause_paths(&mut modifications, params);
         modifications
+    }
+
+    fn replace_clause_paths(
+        &mut self,
+        modifications: &mut ItemModifications,
+        params: &GenericParams,
+    ) {
+        let clause_paths = params
+            .trait_clauses
+            .iter()
+            .map(|clause| {
+                self.compute_extra_params_for_trait(clause.trait_.skip_binder.id)
+                    .cloned()
+                    .collect()
+            })
+            .collect();
+        replace_clause_paths(&self.ctx.translated, modifications, params, clause_paths);
     }
 
     /// Compute the modifications needed for this trait.
@@ -1213,16 +1292,25 @@ impl VisitAstMut for UpdateItemBody<'_> {
         // we compute them here.
         let type_constraints = self.compute_constraints_for_binder(binder);
         let mut modifications = ItemModifications::from_constraint_set(type_constraints, true);
+        let clause_paths = binder
+            .params
+            .trait_clauses
+            .iter()
+            .map(|clause| {
+                self.item_modifications
+                    .get(&GenericsSource::item(clause.trait_.skip_binder.id))
+                    .into_iter()
+                    .flat_map(|tmods| tmods.required_extra_params().cloned())
+                    .collect()
+            })
+            .collect();
+        replace_clause_paths(
+            &self.ctx.translated,
+            &mut modifications,
+            &binder.params,
+            clause_paths,
+        );
         let generics = &mut binder.params;
-        for clause in &generics.trait_clauses {
-            let trait_id = clause.trait_.skip_binder.id;
-            if let Some(tmods) = self.item_modifications.get(&GenericsSource::item(trait_id)) {
-                for path in tmods.required_extra_params() {
-                    let path = path.on_local_clause(clause.clause_id);
-                    modifications.replace_path(path);
-                }
-            }
-        }
         // Remove used constraints.
         for cid in modifications.remove_constraints.iter().sorted().rev() {
             generics.trait_type_constraints.swap_remove(*cid);

@@ -1,0 +1,440 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    proof ImpliedClause0: (Self: Sized)
+    fn clone<'_0_1>;
+    non-dyn-compatible
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T>
+where
+    TraitClause0: (T: Sized),
+{
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::iter::traits::iterator::Iterator
+#[lang_item(Iterator)]
+#[diagnostic_item("Iterator")]
+pub trait Iterator<Self, Self_Item>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self_Item: Sized)
+    fn next<'_0_1>;
+    vtable: core::iter::traits::iterator::Iterator::{vtable}<Self_Item>
+}
+
+// Full name: core::iter::traits::collect::IntoIterator
+#[diagnostic_item("IntoIterator")]
+pub trait IntoIterator<Self, Self_Item, Self_IntoIter>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self_Item: Sized)
+    proof ImpliedClause2: (Self_IntoIter: Sized)
+    proof ImpliedClause3: (Self_IntoIter: Iterator<Self_Item>)
+    fn into_iter;
+    vtable: core::iter::traits::collect::IntoIterator::{vtable}<Self_Item, Self_IntoIter>
+}
+
+// Full name: core::iter::traits::exact_size::ExactSizeIterator
+pub trait ExactSizeIterator<Self, Self_Clause1_Item>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: Iterator<Self_Clause1_Item>)
+    fn len<'_0_1> = len<'_0_1, Self, Self_Clause1_Item>[Self]
+    vtable: core::iter::traits::exact_size::ExactSizeIterator::{vtable}<Self_Clause1_Item>
+}
+
+// Full name: core::iter::traits::exact_size::ExactSizeIterator::len
+pub fn len<'_0, Self, Clause0_Clause1_Item>(_1: &'_0 Self) -> usize
+where
+    TraitClause0: (Self: ExactSizeIterator<Clause0_Clause1_Item>),
+    Outlives0: (Self: '_0),
+= <opaque>
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: Clone)
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1>;
+    non-dyn-compatible
+}
+
+// Full name: core::marker::Tuple
+#[fundamental]
+#[lang_item(Tuple)]
+pub trait Tuple<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args, Self_Output>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Args: Sized)
+    proof ImpliedClause2: (Args: Tuple)
+    proof ImpliedClause3: (Self_Output: Sized)
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self_Output>
+}
+
+// Full name: core::option::Option::{impl Destruct for Option<T>[TraitClause0]}::drop_glue
+unsafe fn drop_glue<'_0, T>(_1: &'_0 mut Option<T>[TraitClause0])
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+struct (_,)<A> {
+  _0: A,
+}
+
+pub fn core::option::{Option<T>[TraitClause0]}::map<T, U, F>(_1: Option<T>[TraitClause0], _2: F) -> Option<U>[TraitClause1]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (U: Sized),
+    TraitClause2: (F: Sized),
+    TraitClause3: (F: FnOnce<(T,), U>),
+    TraitClause4: (F: Destruct),
+= <opaque>
+
+struct (_, _)<A, B>
+where
+    TraitClause0: (A: Sized),
+{
+  _0: A,
+  _1: B,
+}
+
+// Full name: test_crate::X
+pub trait X<Self, Self_Assoc>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self_Assoc: Sized)
+    fn method<'_0_1>;
+    vtable: test_crate::X::{vtable}<Self_Assoc>
+}
+
+// Full name: test_crate::A
+pub trait A<Self, Self_Clause1_Assoc>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: X<Self_Clause1_Assoc>)
+    vtable: test_crate::A::{vtable}<Self_Clause1_Assoc>
+}
+
+// Full name: test_crate::B
+pub trait B<Self, Self_Clause1_Assoc>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: X<Self_Clause1_Assoc>)
+    vtable: test_crate::B::{vtable}<Self_Clause1_Assoc>
+}
+
+// Full name: test_crate::a
+pub fn a<T, Clause1_Clause1_Assoc>(x: T) -> Clause1_Clause1_Assoc
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: A<Clause1_Clause1_Assoc>),
+{
+    let _0: Clause1_Clause1_Assoc; // return
+    let x: T; // arg #1
+    let _2: &'1 T; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    _2 = &x
+    _0 = TraitClause1::ImpliedClause1::method<'2>(move _2)
+    ↳⚡ conditional_drop[{built_in impl Destruct for T}::drop_glue<'3>] x
+        ↳⚡ storage_dead(x)
+            unwind_terminate
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_2)
+    conditional_drop[{built_in impl Destruct for T}::drop_glue<'4>] x
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::b
+pub fn b<T, Clause1_Clause1_Assoc>(x: T) -> Clause1_Clause1_Assoc
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: B<Clause1_Clause1_Assoc>),
+{
+    let _0: Clause1_Clause1_Assoc; // return
+    let x: T; // arg #1
+    let _2: &'1 T; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    _2 = &x
+    _0 = TraitClause1::ImpliedClause1::method<'2>(move _2)
+    ↳⚡ conditional_drop[{built_in impl Destruct for T}::drop_glue<'3>] x
+        ↳⚡ storage_dead(x)
+            unwind_terminate
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_2)
+    conditional_drop[{built_in impl Destruct for T}::drop_glue<'4>] x
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::both
+pub fn both<T, Clause1_Clause1_Assoc>(x: T) -> (Clause1_Clause1_Assoc, Clause1_Clause1_Assoc)
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: A<Clause1_Clause1_Assoc>),
+    TraitClause2: (T: B<Clause1_Clause1_Assoc>),
+    TraitClause3: (T: Copy),
+{
+    let _0: (Clause1_Clause1_Assoc, Clause1_Clause1_Assoc); // return
+    let x: T; // arg #1
+    let _2: Clause1_Clause1_Assoc; // anonymous local
+    let _3: T; // anonymous local
+    let _4: Clause1_Clause1_Assoc; // anonymous local
+    let _5: T; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = copy x
+    _2 = a<T, Clause1_Clause1_Assoc>[TraitClause0, TraitClause1](move _3)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(_3)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = copy x
+    _4 = b<T, Clause1_Clause1_Assoc>[TraitClause0, TraitClause2](move _5)
+    ↳⚡ conditional_drop[{built_in impl Destruct for Clause1_Clause1_Assoc}::drop_glue<'0>] _2
+        ↳⚡ storage_dead(x)
+            unwind_terminate
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_5)
+    _0 = (move _2, move _4)
+    conditional_drop[{built_in impl Destruct for Clause1_Clause1_Assoc}::drop_glue<'1>] _4
+    ↳⚡ conditional_drop[{built_in impl Destruct for Clause1_Clause1_Assoc}::drop_glue<'0>] _2
+        ↳⚡ storage_dead(x)
+            unwind_terminate
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_4)
+    conditional_drop[{built_in impl Destruct for Clause1_Clause1_Assoc}::drop_glue<'2>] _2
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::len_and_first::{closure}
+struct {closure}<'_0, I, Clause1_Item, Clause1_IntoIter>
+where
+    TraitClause0: (I: Sized),
+    TraitClause1: (I: IntoIterator<Clause1_Item, Clause1_IntoIter>),
+    TraitClause2: (Clause1_IntoIter: ExactSizeIterator<Clause1_Item>),
+{
+  _0: &'_0 usize,
+}
+
+// Full name: test_crate::len_and_first::{impl FnOnce<(Clause1_Item,), (usize, Clause1_Item)> for {closure}<'_0, I, Clause1_Item, Clause1_IntoIter>[TraitClause0, TraitClause1, TraitClause2]}::call_once
+extern "rust-call" fn call_once<'_0, I, Clause1_Item, Clause1_IntoIter>(_1: {closure}<'_0, I, Clause1_Item, Clause1_IntoIter>[TraitClause0, TraitClause1, TraitClause2], tupled_args: (Clause1_Item,)) -> (usize, Clause1_Item)
+where
+    TraitClause0: (I: Sized),
+    TraitClause1: (I: IntoIterator<Clause1_Item, Clause1_IntoIter>),
+    TraitClause2: (Clause1_IntoIter: ExactSizeIterator<Clause1_Item>),
+{
+    let _0: (usize, Clause1_Item); // return
+    let _1: {closure}<'_0, I, Clause1_Item, Clause1_IntoIter>[TraitClause0, TraitClause1, TraitClause2]; // arg #1
+    let tupled_args: (Clause1_Item,); // arg #2
+    let e: Clause1_Item; // local
+    let _4: usize; // anonymous local
+    let _5: Clause1_Item; // anonymous local
+
+    storage_live(_0)
+    storage_live(e)
+    e = noretag move tupled_args._0
+    storage_live(_4)
+    _4 = copy (*_1._0)
+    storage_live(_5)
+    _5 = move e
+    _0 = (move _4, move _5)
+    conditional_drop[{built_in impl Destruct for Clause1_Item}::drop_glue<'5>] _5
+    ↳⚡ conditional_drop[{built_in impl Destruct for Clause1_Item}::drop_glue<'7>] e
+        ↳⚡ storage_dead(e)
+            storage_dead(tupled_args)
+            storage_dead(_1)
+            unwind_terminate
+        storage_dead(e)
+        storage_dead(tupled_args)
+        storage_dead(_1)
+        unwind_continue
+    storage_dead(_5)
+    storage_dead(_4)
+    conditional_drop[{built_in impl Destruct for Clause1_Item}::drop_glue<'6>] e
+    ↳⚡ storage_dead(e)
+        storage_dead(tupled_args)
+        storage_dead(_1)
+        unwind_continue
+    storage_dead(e)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::len_and_first::{impl FnOnce<(Clause1_Item,), (usize, Clause1_Item)> for {closure}<'_0, I, Clause1_Item, Clause1_IntoIter>[TraitClause0, TraitClause1, TraitClause2]}
+impl<'_0, I, Clause1_Item, Clause1_IntoIter> "impl_FnOnce_tuple_for_closure" FnOnce<(Clause1_Item,), (usize, Clause1_Item)> for {closure}<'_0, I, Clause1_Item, Clause1_IntoIter>[TraitClause0, TraitClause1, TraitClause2]
+where
+    TraitClause0: (I: Sized),
+    TraitClause1: (I: IntoIterator<Clause1_Item, Clause1_IntoIter>),
+    TraitClause2: (Clause1_IntoIter: ExactSizeIterator<Clause1_Item>),
+{
+    proof ImpliedClause0: ({closure}<'_0, I, Clause1_Item, Clause1_IntoIter>[TraitClause0, TraitClause1, TraitClause2]: MetaSized) = {built_in impl MetaSized for {closure}<'_0, I, Clause1_Item, Clause1_IntoIter>[TraitClause0, TraitClause1, TraitClause2]}
+    proof ImpliedClause1: ((Clause1_Item,): Sized) = {built_in impl Sized for (Clause1_Item,)}
+    proof ImpliedClause2: ((Clause1_Item,): Tuple) = {built_in impl Tuple for (Clause1_Item,)}
+    proof ImpliedClause3: ((usize, Clause1_Item): Sized) = {built_in impl Sized for (usize, Clause1_Item)}
+    fn call_once = call_once<'_0, I, Clause1_Item, Clause1_IntoIter>[TraitClause0, TraitClause1, TraitClause2]
+    vtable: lazy
+}
+
+// Full name: test_crate::len_and_first
+pub fn len_and_first<I, Clause1_Item, Clause1_IntoIter>(elements: I) -> Option<(usize, Clause1_Item)>[{built_in impl Sized for (usize, Clause1_Item)}]
+where
+    TraitClause0: (I: Sized),
+    TraitClause1: (I: IntoIterator<Clause1_Item, Clause1_IntoIter>),
+    TraitClause2: (Clause1_IntoIter: ExactSizeIterator<Clause1_Item>),
+{
+    let _0: Option<(usize, Clause1_Item)>[{built_in impl Sized for (usize, Clause1_Item)}]; // return
+    let elements: I; // arg #1
+    let it: Clause1_IntoIter; // local
+    let _3: I; // anonymous local
+    let n: usize; // local
+    let _5: &'1 Clause1_IntoIter; // anonymous local
+    let _6: Option<Clause1_Item>[TraitClause1::ImpliedClause1]; // anonymous local
+    let _7: &'3 mut Clause1_IntoIter; // anonymous local
+    let _8: {closure}<'8, I, Clause1_Item, Clause1_IntoIter>[TraitClause0, TraitClause1, TraitClause2]; // anonymous local
+    let _9: &'9 usize; // anonymous local
+
+    storage_live(_0)
+    storage_live(it)
+    storage_live(_3)
+    _3 = move elements
+    it = TraitClause1::into_iter(move _3)
+    ↳⚡ conditional_drop[{built_in impl Destruct for I}::drop_glue<'10>] _3
+        ↳⚡ storage_dead(elements)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for I}::drop_glue<'12>] elements
+        ↳⚡ storage_dead(elements)
+            unwind_terminate
+        storage_dead(elements)
+        unwind_continue
+    storage_dead(_3)
+    fake_read(it)
+    storage_live(n)
+    storage_live(_5)
+    _5 = &it
+    n = TraitClause2::len<'11>(move _5)
+    ↳⚡ conditional_drop[{built_in impl Destruct for Clause1_IntoIter}::drop_glue<'13>] it
+        ↳⚡ storage_dead(elements)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for I}::drop_glue<'12>] elements
+        ↳⚡ storage_dead(elements)
+            unwind_terminate
+        storage_dead(elements)
+        unwind_continue
+    storage_dead(_5)
+    fake_read(n)
+    storage_live(_6)
+    storage_live(_7)
+    _7 = &two-phase-mut it
+    _6 = TraitClause2::ImpliedClause1::next<'14>(move _7)
+    ↳⚡ conditional_drop[{built_in impl Destruct for Clause1_IntoIter}::drop_glue<'13>] it
+        ↳⚡ storage_dead(elements)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for I}::drop_glue<'12>] elements
+        ↳⚡ storage_dead(elements)
+            unwind_terminate
+        storage_dead(elements)
+        unwind_continue
+    storage_dead(_7)
+    storage_live(_8)
+    storage_live(_9)
+    _9 = &n
+    _8 = {closure} { _0: move _9 }
+    storage_dead(_9)
+    _0 = core::option::{Option<T>[TraitClause0]}::map<Clause1_Item, (usize, Clause1_Item), {closure}<'21, I, Clause1_Item, Clause1_IntoIter>[TraitClause0, TraitClause1, TraitClause2]>[TraitClause1::ImpliedClause1, {built_in impl Sized for (usize, Clause1_Item)}, {built_in impl Sized for {closure}<'21, I, Clause1_Item, Clause1_IntoIter>[TraitClause0, TraitClause1, TraitClause2]}, impl_FnOnce_tuple_for_closure<'21, I, Clause1_Item, Clause1_IntoIter>[TraitClause0, TraitClause1, TraitClause2], {built_in impl Destruct for {closure}<'21, I, Clause1_Item, Clause1_IntoIter>[TraitClause0, TraitClause1, TraitClause2]}](move _6, move _8)
+    ↳⚡ conditional_drop[drop_glue<'49, Clause1_Item>[TraitClause1::ImpliedClause1]] _6
+        ↳⚡ storage_dead(elements)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for Clause1_IntoIter}::drop_glue<'13>] it
+        ↳⚡ storage_dead(elements)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for I}::drop_glue<'12>] elements
+        ↳⚡ storage_dead(elements)
+            unwind_terminate
+        storage_dead(elements)
+        unwind_continue
+    storage_dead(_8)
+    storage_dead(_6)
+    storage_dead(n)
+    conditional_drop[{built_in impl Destruct for Clause1_IntoIter}::drop_glue<'50>] it
+    ↳⚡ conditional_drop[{built_in impl Destruct for I}::drop_glue<'12>] elements
+        ↳⚡ storage_dead(elements)
+            unwind_terminate
+        storage_dead(elements)
+        unwind_continue
+    storage_dead(it)
+    conditional_drop[{built_in impl Destruct for I}::drop_glue<'51>] elements
+    ↳⚡ storage_dead(elements)
+        unwind_continue
+    storage_dead(elements)
+    return
+}
+
+
+
