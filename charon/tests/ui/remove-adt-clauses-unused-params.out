@@ -1,0 +1,155 @@
+# Final LLBC before serialization:
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::iter::traits::iterator::Iterator
+#[lang_item(Iterator)]
+#[diagnostic_item("Iterator")]
+pub trait Iterator<Self, Self_Item>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self_Item: Sized)
+    fn next<'_0_1>;
+    vtable: core::iter::traits::iterator::Iterator::{vtable}<Self_Item>
+}
+
+// Full name: core::marker::PhantomData
+#[lang_item(PhantomData)]
+pub struct PhantomData<T> {}
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1>;
+    non-dyn-compatible
+}
+
+// Full name: test_crate::Family
+pub trait Family<Self, Self_Peaks>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self_Peaks: Sized)
+    proof ImpliedClause2: (Self_Peaks: Iterator<u64>)
+    fn peaks;
+    non-dyn-compatible
+}
+
+// Full name: test_crate::Position
+pub struct Position<F> {
+  _0: u64,
+  _1: PhantomData<F>,
+}
+
+// Full name: test_crate::Peaks
+pub struct Peaks<Clause1_Peaks> {
+  _0: Clause1_Peaks,
+}
+
+// Full name: test_crate::Error
+pub enum Error<F> {
+  Overflow { _0: Position<F> },
+  Empty,
+}
+
+// Full name: test_crate::Hasher
+pub trait Hasher<Self, F, Self_Clause2_Peaks>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (F: Sized)
+    proof ImpliedClause2: (F: Family<Self_Clause2_Peaks>)
+    fn digest<'_0_1>;
+    vtable: test_crate::Hasher::{vtable}<F>
+}
+
+// Full name: test_crate::digest
+pub fn digest<'_0, F, H, Clause2_Peaks>(hasher: &'_0 H, pos: u64) -> u64
+where
+    TraitClause0: (F: Sized),
+    TraitClause1: (H: Sized),
+    TraitClause2: (F: Family<Clause2_Peaks>),
+    TraitClause3: (H: Hasher<F, Clause2_Peaks>),
+    Outlives0: (H: '_0),
+{
+    let _0: u64; // return
+    let hasher: &'1 H; // arg #1
+    let pos: u64; // arg #2
+    let _3: &'2 H; // anonymous local
+    let _4: Position<F>; // anonymous local
+    let _5: u64; // anonymous local
+    let _6: PhantomData<F>; // anonymous local
+
+    storage_live(_0)
+    storage_live(_3)
+    _3 = &(*hasher)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = copy pos
+    storage_live(_6)
+    _6 = PhantomData {  }
+    _4 = Position { _0: move _5, _1: move _6 }
+    storage_dead(_6)
+    storage_dead(_5)
+    _0 = TraitClause3::digest<'3>(move _3, move _4)
+    ↳⚡ storage_dead(pos)
+        storage_dead(hasher)
+        unwind_continue
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(pos)
+    storage_dead(hasher)
+    return
+}
+
+// Full name: test_crate::peaks
+pub fn peaks<F, Clause1_Peaks>(size: u64) -> Peaks<Clause1_Peaks>
+where
+    TraitClause0: (F: Sized),
+    TraitClause1: (F: Family<Clause1_Peaks>),
+{
+    let _0: Peaks<Clause1_Peaks>; // return
+    let size: u64; // arg #1
+    let _2: Clause1_Peaks; // anonymous local
+    let _3: u64; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = copy size
+    _2 = TraitClause1::peaks(move _3)
+    ↳⚡ storage_dead(size)
+        unwind_continue
+    storage_dead(_3)
+    _0 = Peaks { _0: move _2 }
+    conditional_drop[{built_in impl Destruct for Clause1_Peaks}::drop_glue<'0>] _2
+    ↳⚡ storage_dead(size)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(size)
+    return
+}
+
+
+

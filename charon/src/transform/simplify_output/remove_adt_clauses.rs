@@ -5,8 +5,17 @@
 //!
 //! Every reference to a clause removed in this way is replaced with a `TraitRefKind::BuiltinOrAuto
 //! { builtin_data: RemovedAdtClause, .. }`.
+//!
+//! Lifting associated types adds a type parameter to an ADT for each associated type of its
+//! clauses, e.g. `struct Position<F: Family>(u64, PhantomData<F>)` becomes
+//! `struct Position<F, F_Ty>`. Once the clauses are removed, the body of the ADT may not use these
+//! parameters. We remove the type parameters that the body does not use: otherwise two mentions
+//! of the same type can disagree, e.g. `Position<F, Clause0_Ty>` and
+//! `Position<F, Clause1_Clause0_Ty>` when the `F: Family` clause is reached both directly and
+//! through the clause of another trait.
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
+use std::ops::ControlFlow;
 
 use crate::ast::*;
 use crate::ids::{IndexMap, IndexVec};
@@ -155,6 +164,172 @@ fn build_removed_clause_placeholder(
     }
 }
 
+/// Replaces the type arguments of the given parameters of ADTs with `()`.
+#[derive(Visitor)]
+struct HideArgsVisitor<'a> {
+    params: &'a HashMap<TypeDeclId, HashSet<TypeVarId>>,
+}
+
+impl VisitAstMut for HideArgsVisitor<'_> {
+    fn enter_type_decl_ref(&mut self, tref: &mut TypeDeclRef) {
+        if let Some(params) = self.params.get(&tref.id) {
+            for (id, ty) in tref.generics.types.iter_mut_enumerated() {
+                if params.contains(&id) {
+                    *ty = Ty::mk_unit();
+                }
+            }
+        }
+    }
+}
+
+/// Removes the type arguments of the given parameters of ADTs.
+#[derive(Visitor)]
+struct RemoveArgsVisitor<'a> {
+    params: &'a HashMap<TypeDeclId, HashSet<TypeVarId>>,
+}
+
+impl VisitAstMut for RemoveArgsVisitor<'_> {
+    fn enter_type_decl_ref(&mut self, tref: &mut TypeDeclRef) {
+        if let Some(params) = self.params.get(&tref.id) {
+            tref.generics.types = std::mem::take(&mut tref.generics.types)
+                .into_iter_enumerated()
+                .filter(|(id, _)| !params.contains(id))
+                .map(|(_, ty)| ty)
+                .collect();
+        }
+    }
+}
+
+/// Records the type variables bound at the level of the visited item.
+#[derive(Default)]
+struct UsedTypeVars(HashSet<TypeVarId>);
+
+impl VarsVisitor for UsedTypeVars {
+    fn visit_type_var(&mut self, v: TypeDbVar) -> Option<Ty> {
+        if let DeBruijnVar::Bound(DeBruijnId::ZERO, id) = v {
+            self.0.insert(id);
+        }
+        None
+    }
+}
+
+/// Renumbers the type variables bound at the level of the visited item, and replaces the removed
+/// ones with an error type.
+struct RenumberTypeVars<'a> {
+    new_ids: &'a IndexMap<TypeVarId, Option<TypeVarId>>,
+}
+
+impl VarsVisitor for RenumberTypeVars<'_> {
+    fn visit_type_var(&mut self, v: TypeDbVar) -> Option<Ty> {
+        let DeBruijnVar::Bound(DeBruijnId::ZERO, id) = v else {
+            return None;
+        };
+        Some(match self.new_ids.get(id).copied().flatten() {
+            Some(new_id) => TyKind::TypeVar(DeBruijnVar::Bound(DeBruijnId::ZERO, new_id)).into_ty(),
+            None => TyKind::Error("removed unused type parameter".to_owned()).into_ty(),
+        })
+    }
+}
+
+fn mentions_error_ty<T: AstVisitable>(x: &T) -> bool {
+    struct FindError;
+    impl Visitor for FindError {
+        type Break = ();
+    }
+    impl VisitAst for FindError {
+        fn visit_ty(&mut self, ty: &Ty) -> ControlFlow<()> {
+            if let TyKind::Error(_) = ty.kind() {
+                ControlFlow::Break(())
+            } else {
+                self.visit_inner(ty)
+            }
+        }
+    }
+    x.drive(&mut FindError).is_break()
+}
+
+/// Remove the type parameters that the body of an ADT whose clauses we removed does not use. Rust
+/// rejects unused type parameters (they must at least appear in a `PhantomData`), so these are
+/// parameters that `--lift-associated-types` added for the associated types of the removed clauses,
+/// and parameters that the body only used through these associated types (`T` in
+/// `struct S<T: Trait>(T::Assoc)`). A parameter that is only passed to removed parameters of
+/// other ADTs is unused too. The removed parameters carry no data, so this identifies no two
+/// different types.
+fn remove_unused_type_params(ctx: &mut TransformCtx, untouchable: &HashSet<TypeDeclId>) {
+    // The ADTs whose type parameters we may remove, with the parameters that we have not found a
+    // use of yet. `PhantomData` does not use its parameter, so we skip lang items.
+    let mut unused: HashMap<TypeDeclId, HashSet<TypeVarId>> = ctx
+        .translated
+        .type_decls
+        .iter()
+        .filter(|d| {
+            !untouchable.contains(&d.def_id)
+                && matches!(d.src, TypeSource::Normal)
+                && d.item_meta.lang_item.is_none()
+                && matches!(d.kind, TypeDeclKind::Struct(_) | TypeDeclKind::Enum(_))
+                && !d.generics.types.is_empty()
+        })
+        .map(|d| (d.def_id, d.generics.types.indices().collect()))
+        .collect();
+    // Compute the greatest fixed point: remove the parameters we find a use of until there are
+    // no more.
+    loop {
+        let mut changed = false;
+        let ids: Vec<TypeDeclId> = unused.keys().copied().collect();
+        for id in ids {
+            let mut kind = ctx.translated.type_decls[id].kind.clone();
+            let _ = kind.drive_mut(&mut HideArgsVisitor { params: &unused });
+            let mut used = UsedTypeVars::default();
+            kind.visit_vars(&mut used);
+            let params = unused.get_mut(&id).unwrap();
+            let len = params.len();
+            params.retain(|param| !used.0.contains(param));
+            changed |= params.len() != len;
+        }
+        if !changed {
+            break;
+        }
+    }
+    unused.retain(|_, params| !params.is_empty());
+    if unused.is_empty() {
+        return;
+    }
+
+    for (id, params) in &unused {
+        let decl = &mut ctx.translated.type_decls[*id];
+        let mut next_id = TypeVarId::ZERO;
+        let new_ids: IndexMap<TypeVarId, Option<TypeVarId>> = decl
+            .generics
+            .types
+            .iter()
+            .map(|param| {
+                (!params.contains(&param.index)).then(|| {
+                    let new_id = next_id;
+                    next_id += 1;
+                    new_id
+                })
+            })
+            .collect();
+        decl.generics.types = std::mem::take(&mut decl.generics.types)
+            .into_iter()
+            .filter(|param| !params.contains(&param.index))
+            .enumerate()
+            .map(|(i, param)| TypeParam {
+                index: TypeVarId::new(i),
+                ..param
+            })
+            .collect();
+        decl.visit_vars(&mut RenumberTypeVars { new_ids: &new_ids });
+        // Remove the predicates on the removed parameters.
+        decl.generics
+            .outlives
+            .retain(|pred| !mentions_error_ty(pred));
+    }
+    let _ = ctx
+        .translated
+        .drive_mut(&mut RemoveArgsVisitor { params: &unused });
+}
+
 pub struct Transform;
 impl TransformPass for Transform {
     fn transform_ctx(&self, ctx: &mut TransformCtx) {
@@ -169,5 +344,6 @@ impl TransformPass for Transform {
                 binder_stack: BindingStack::empty(),
             });
         });
+        remove_unused_type_params(ctx, &untouchable);
     }
 }

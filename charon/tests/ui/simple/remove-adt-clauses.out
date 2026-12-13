@@ -32,15 +32,15 @@ impl "impl_Trait_for_u32" Trait<bool> for u32 {
 }
 
 // Full name: test_crate::Foo
-struct Foo<T, Clause1_Type> {
+struct Foo<Clause1_Type> {
   _0: Clause1_Type,
 }
 
 // Full name: test_crate::foo
-fn foo(_x: Foo<u32, bool>)
+fn foo(_x: Foo<bool>)
 {
     let _0: (); // return
-    let _x: Foo<u32, bool>; // arg #1
+    let _x: Foo<bool>; // arg #1
 
     storage_live(_0)
     _0 = ()
