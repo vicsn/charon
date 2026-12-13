@@ -19,7 +19,7 @@ pub trait Sized<Self>
 #[diagnostic_item("PartialEq")]
 pub trait PartialEq<Self, Rhs>
 {
-    fn eq<'_0_1, '_1_1, Outlives0: (Self: '_0_1), Outlives1: (Rhs: '_1_1)>;
+    fn eq<'_0_1, '_1_1>;
     vtable: core::cmp::PartialEq::{vtable}<Rhs>
 }
 
@@ -39,7 +39,7 @@ where
 pub trait Clone<Self>
 {
     proof ImpliedClause0: (Self: Sized)
-    fn clone<'_0_1, Outlives0: (Self: '_0_1)>;
+    fn clone<'_0_1>;
     non-dyn-compatible
 }
 
@@ -55,12 +55,11 @@ pub unsafe trait TrivialClone<Self>
 struct () {}
 
 // Full name: core::cmp::Eq
-#[lang_item(Eq)]
 #[diagnostic_item("Eq")]
 pub trait Eq<Self>
 {
     proof ImpliedClause0: (Self: PartialEq<Self>)
-    fn assert_fields_are_eq<'_0_1, Outlives0: (Self: '_0_1)> = core::cmp::Eq::assert_fields_are_eq<'_0_1, Self>[Self]
+    fn assert_fields_are_eq<'_0_1> = core::cmp::Eq::assert_fields_are_eq<'_0_1, Self>[Self]
     non-dyn-compatible
 }
 
@@ -117,7 +116,7 @@ pub struct Sha {
 #[inline(hint)]
 pub fn clone<'_0>(self: &'_0 Sha) -> Sha
 {
-    let mut _0: Sha; // return
+    let _0: Sha; // return
     let self: &'1 Sha; // arg #1
 
     storage_live(_0)
@@ -147,22 +146,28 @@ impl "impl_Copy_for_Sha" Copy for Sha {
     non-dyn-compatible
 }
 
+// Full name: test_crate::{impl StructuralPartialEq for Sha}
+impl "impl_StructuralPartialEq_for_Sha" StructuralPartialEq for Sha {
+    proof ImpliedClause0: (Sha: MetaSized) = {built_in impl MetaSized for Sha}
+    vtable: lazy
+}
+
 // Full name: test_crate::{impl PartialEq<Sha> for Sha}::eq
 #[inline(hint)]
 pub fn impl_PartialEq_Sha_for_Sha::eq<'_0, '_1>(self: &'_0 Sha, other: &'_1 Sha) -> bool
 {
-    let mut _0: bool; // return
+    let _0: bool; // return
     let self: &'1 Sha; // arg #1
     let other: &'2 Sha; // arg #2
-    let mut _3: &'4 [u8; 4usize]; // anonymous local
-    let mut _4: &'5 [u8; 4usize]; // anonymous local
+    let _3: &'4 [u8; 4usize]; // anonymous local
+    let _4: &'5 [u8; 4usize]; // anonymous local
 
     storage_live(_0)
     storage_live(_3)
     _3 = &(*self)._0
     storage_live(_4)
     _4 = &(*other)._0
-    _0 = impl_PartialEq_array_for_array::eq<'12, '13, u8, u8, 4usize>[{built_in impl Sized for u8}, {built_in impl Sized for u8}, impl_PartialEq_u8_for_u8](move _3, move _4)
+    _0 = impl_PartialEq_array_for_array::eq<'8, '9, u8, u8, 4usize>[{built_in impl Sized for u8}, {built_in impl Sized for u8}, impl_PartialEq_u8_for_u8](move _3, move _4)
     ↳⚡ storage_dead(other)
         storage_dead(self)
         unwind_continue
@@ -179,20 +184,15 @@ impl "impl_PartialEq_Sha_for_Sha" PartialEq<Sha> for Sha {
     vtable: lazy
 }
 
-// Full name: test_crate::{impl StructuralPartialEq for Sha}
-impl "impl_StructuralPartialEq_for_Sha" StructuralPartialEq for Sha {
-    proof ImpliedClause0: (Sha: MetaSized) = {built_in impl MetaSized for Sha}
-    vtable: lazy
-}
-
 // Full name: test_crate::{impl Eq for Sha}::assert_fields_are_eq
 #[inline(hint)]
 pub fn impl_Eq_for_Sha::assert_fields_are_eq<'_0>(self: &'_0 Sha)
 {
-    let mut _0: (); // return
+    let _0: (); // return
     let self: &'1 Sha; // arg #1
 
     storage_live(_0)
+    _0 = ()
     _0 = ()
     storage_dead(self)
     return
@@ -208,7 +208,7 @@ impl "impl_Eq_for_Sha" Eq for Sha {
 // Full name: test_crate::{impl Digest for Sha}::SIZE
 pub fn SIZE() -> usize
 {
-    let mut _0: usize; // return
+    let _0: usize; // return
 
     storage_live(_0)
     _0 = const 4usize
@@ -244,12 +244,12 @@ where
     Outlives0: (D: '_0),
     Outlives1: (D: '_1),
 {
-    let mut _0: bool; // return
+    let _0: bool; // return
     let a: &'1 Wrapper<D>[TraitClause0, TraitClause1]; // arg #1
     let b: &'3 D; // arg #2
-    let mut _3: bool; // anonymous local
-    let mut _4: &'4 D; // anonymous local
-    let mut _5: &'5 D; // anonymous local
+    let _3: bool; // anonymous local
+    let _4: &'4 D; // anonymous local
+    let _5: &'5 D; // anonymous local
 
     storage_live(_0)
     storage_live(_3)
@@ -257,7 +257,7 @@ where
     _4 = &(*a)._0
     storage_live(_5)
     _5 = &(*b)
-    _3 = TraitClause1::ImpliedClause2::ImpliedClause0::eq<'8, '9>(move _4, move _5)
+    _3 = TraitClause1::ImpliedClause2::ImpliedClause0::eq<'6, '7>(move _4, move _5)
     ↳⚡ storage_dead(b)
         storage_dead(a)
         unwind_continue
@@ -283,18 +283,18 @@ where
 // Full name: test_crate::same_sha
 pub fn same_sha<'_0, '_1>(a: &'_0 Wrapper<Sha>[{built_in impl Sized for Sha}, impl_Digest_for_Sha], b: &'_1 Sha) -> bool
 {
-    let mut _0: bool; // return
+    let _0: bool; // return
     let a: &'1 Wrapper<Sha>[{built_in impl Sized for Sha}, impl_Digest_for_Sha]; // arg #1
     let b: &'3 Sha; // arg #2
-    let mut _3: &'4 Wrapper<Sha>[{built_in impl Sized for Sha}, impl_Digest_for_Sha]; // anonymous local
-    let mut _4: &'5 Sha; // anonymous local
+    let _3: &'4 Wrapper<Sha>[{built_in impl Sized for Sha}, impl_Digest_for_Sha]; // anonymous local
+    let _4: &'5 Sha; // anonymous local
 
     storage_live(_0)
     storage_live(_3)
     _3 = &(*a)
     storage_live(_4)
     _4 = &(*b)
-    _0 = same<'12, '13, Sha>[{built_in impl Sized for Sha}, impl_Digest_for_Sha](move _3, move _4)
+    _0 = same<'8, '9, Sha>[{built_in impl Sized for Sha}, impl_Digest_for_Sha](move _3, move _4)
     ↳⚡ storage_dead(b)
         storage_dead(a)
         unwind_continue

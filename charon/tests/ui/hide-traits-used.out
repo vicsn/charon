@@ -10,18 +10,6 @@ error: Error during trait resolution: Could not find a clause for `Binder { valu
   --> tests/ui/hide-traits-used.rs:14:5
    |
 14 |     T::random(seed)
-   |     ^^^^^^^^^
-
-error: Error during trait resolution: Could not find a clause for `Binder { value: <T as Random>, bound_vars: [] }` in the item parameters (this trait is hidden, so its clauses were removed)
-  --> tests/ui/hide-traits-used.rs:14:5
-   |
-14 |     T::random(seed)
-   |     ^^^^^^^^^^^^^^^
-
-error: Error during trait resolution: Could not find a clause for `Binder { value: <T as Random>, bound_vars: [] }` in the item parameters (this trait is hidden, so its clauses were removed)
-  --> tests/ui/hide-traits-used.rs:14:5
-   |
-14 |     T::random(seed)
    |     ^^^^^^^^^^^^^^^
 
 error: Error during trait resolution: Could not find a clause for `Binder { value: <T as Random>, bound_vars: [] }` in the item parameters (this trait is hidden, so its clauses were removed)
@@ -48,10 +36,4 @@ error: Error during trait resolution: Could not find a clause for `Binder { valu
 18 |     d.fmt(f)
    |     ^^^^^^^^
 
-error: Error during trait resolution: Could not find a clause for `Binder { value: <D as std::fmt::Display>, bound_vars: [] }` in the item parameters (this trait is hidden, so its clauses were removed)
-  --> tests/ui/hide-traits-used.rs:18:5
-   |
-18 |     d.fmt(f)
-   |     ^^^^^^^^
-
-ERROR Charon failed to translate this code (9 errors)
+ERROR Charon failed to translate this code (6 errors)
