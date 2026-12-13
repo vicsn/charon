@@ -314,6 +314,73 @@ enum TraitItemSource {
 }
 
 impl<'tcx> ItemTransCtx<'tcx, '_> {
+    /// The return type that the declaration of a trait method with a default body declares.
+    ///
+    /// In the environment of such a method, rustc equates each `impl Trait` in its return type with
+    /// the type that the default body returns, so the signature we translate from the method's
+    /// definition returns that type. The trait declaration must instead return the associated type
+    /// that rustc generates for the `impl Trait`, since implementations can override the method
+    /// and return another type.
+    fn translate_default_method_decl_output(
+        &mut self,
+        span: Span,
+        method_id: &hax::DefId,
+        output: Ty,
+    ) -> Result<Ty, Error> {
+        let tcx = self.t_ctx.tcx;
+        let Some(method_id) = method_id.as_real_def_id() else {
+            return Ok(output);
+        };
+        let is_own_rpitit = |ty: ty::Ty<'tcx>| match ty.kind() {
+            ty::Alias(_, alias) => match alias.kind {
+                ty::AliasTyKind::Projection { def_id } => matches!(
+                    tcx.opt_rpitit_info(def_id),
+                    Some(ty::ImplTraitInTraitData::Trait { fn_def_id, .. }) if fn_def_id == method_id
+                ),
+                _ => false,
+            },
+            _ => false,
+        };
+        let declared_output = tcx
+            .fn_sig(method_id)
+            .instantiate_identity()
+            .skip_normalization()
+            .skip_binder()
+            .output();
+        if is_own_rpitit(declared_output) {
+            let ty::Alias(_, alias) = declared_output.kind() else {
+                unreachable!()
+            };
+            let ty::AliasTyKind::Projection { def_id } = alias.kind else {
+                unreachable!()
+            };
+            let s = self.hax_state().with_rustc_owner(method_id);
+            let item = hax::ItemRef::translate_projection(&s, def_id, alias.args);
+            let hax_ty = hax::Ty::new(
+                &s,
+                hax::TyKind::Alias(hax::Alias {
+                    kind: hax::AliasKind::Projection(item),
+                    args: alias.args.sinto(&s),
+                    def_id: def_id.sinto(&s),
+                }),
+            );
+            return self.translate_ty(span, &hax_ty);
+        }
+        if declared_output
+            .walk()
+            .filter_map(|arg| arg.as_type())
+            .any(is_own_rpitit)
+        {
+            raise_error!(
+                self,
+                span,
+                "Unsupported: an `impl Trait` nested in the return type of a trait method with a \
+                default body"
+            );
+        }
+        Ok(output)
+    }
+
     /// Register the items inside this module or inherent impl.
     // TODO: we may want to accumulate the set of modules we found, to check that all
     // the opaque modules given as arguments actually exist
@@ -960,8 +1027,15 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                             });
                             // `skip_binder` is allowed because `translate_binder_for_def` puts the
                             // late bound params in scope.
-                            let signature =
+                            let mut signature =
                                 bt_ctx.translate_fun_sig(span, f.sig().hax_skip_binder_ref())?;
+                            if hax_item.has_value {
+                                signature.output = bt_ctx.translate_default_method_decl_output(
+                                    item_span,
+                                    item_def_id,
+                                    signature.output,
+                                )?;
+                            }
                             Ok(TraitMethod {
                                 name: item_name,
                                 item_meta: method_item_meta,

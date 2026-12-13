@@ -1,0 +1,506 @@
+# Final LLBC before serialization:
+
+// Full name: core::iter::adapters::filter::Filter
+pub opaque type Filter<I, P>
+
+struct () {}
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::iter::adapters::filter::Filter::{impl Destruct for Filter<I, P>}::drop_glue
+unsafe fn drop_glue<'_0, I, P>(_1: &'_0 mut Filter<I, P>)
+where
+    TraitClause0: (I: Sized),
+    TraitClause1: (P: Sized),
+    Outlives0: (I: '_0),
+    Outlives1: (P: '_0),
+= <opaque>
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: core::marker::Tuple
+#[fundamental]
+#[lang_item(Tuple)]
+pub trait Tuple<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args, Self_Output>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Args: Sized)
+    proof ImpliedClause2: (Args: Tuple)
+    proof ImpliedClause3: (Self_Output: Sized)
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self_Output>
+}
+
+// Full name: core::ops::function::FnMut
+#[fundamental]
+#[lang_item(FnMut)]
+pub trait FnMut<Self, Args, Self_Clause1_Output>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: FnOnce<Args, Self_Clause1_Output>)
+    proof ImpliedClause2: (Args: Sized)
+    proof ImpliedClause3: (Args: Tuple)
+    fn call_mut<'_0_1>;
+    vtable: core::ops::function::FnMut::{vtable}<Args, Self_Clause1_Output>
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T> {
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::iter::adapters::map::Map
+pub opaque type Map<I, F>
+
+// Full name: core::iter::traits::iterator::Iterator
+#[lang_item(Iterator)]
+#[diagnostic_item("Iterator")]
+pub trait Iterator<Self, Self_Item>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self_Item: Sized)
+    fn next<'_0_1>;
+    fn map<B, F, TraitClause0_1: (B: Sized), TraitClause1_1: (F: Sized), TraitClause2_1: (Self: Sized), TraitClause3_1: (F: FnMut<(Self_Item,), B>)> = core::iter::traits::iterator::Iterator::map<Self, B, F, Self_Item>[Self, TraitClause0_1, TraitClause1_1, TraitClause2_1, TraitClause3_1]
+    fn filter<P, TraitClause0_1: (P: Sized), TraitClause1_1: (Self: Sized), TraitClause2_1: for<'_0_2> (P: FnMut<(&'_0_2 Self_Item,), bool>)> = core::iter::traits::iterator::Iterator::filter<Self, P, Self_Item>[Self, TraitClause0_1, TraitClause1_1, for<'_0_2> TraitClause2_1<'_0_2>]
+    vtable: core::iter::traits::iterator::Iterator::{vtable}<Self_Item>
+}
+
+// Full name: core::iter::adapters::filter::{impl Iterator<Clause1_Item> for Filter<I, P>}::map
+#[diagnostic_item("IteratorMap")]
+pub fn impl_Iterator_for_Filter::map<I, P, B, F, Clause1_Item>(_1: Filter<I, P>, _2: F) -> Map<Filter<I, P>, F>
+where
+    TraitClause0: (P: Sized),
+    TraitClause1: (I: Iterator<Clause1_Item>),
+    TraitClause2: for<'_0_1> (P: FnMut<(&'_0_1 Clause1_Item,), bool>),
+    TraitClause3: (I: Sized),
+    TraitClause4: (B: Sized),
+    TraitClause5: (F: Sized),
+    TraitClause6: (Filter<I, P>: Sized),
+    TraitClause7: (F: FnMut<(Clause1_Item,), B>),
+= <opaque>
+
+// Full name: core::iter::sources::once::Once
+#[diagnostic_item("IterOnce")]
+pub opaque type Once<T>
+
+// Full name: core::iter::sources::once::once
+pub fn once<T>(_1: T) -> Once<T>
+where
+    TraitClause0: (T: Sized),
+= <opaque>
+
+// Full name: core::iter::sources::once::{impl Iterator<T> for Once<T>}::next
+pub fn impl_Iterator_for_Once::next<'_0, T>(_1: &'_0 mut Once<T>) -> Option<T>
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::iter::sources::once::{impl Iterator<T> for Once<T>}::filter
+#[diagnostic_item("iter_filter")]
+pub fn impl_Iterator_for_Once::filter<T, P>(_1: Once<T>, _2: P) -> Filter<Once<T>, P>
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (P: Sized),
+    TraitClause2: (Once<T>: Sized),
+    TraitClause3: for<'_0_1> (P: FnMut<(&'_0_1 T,), bool>),
+= <opaque>
+
+// Full name: core::iter::sources::once::{impl Iterator<T> for Once<T>}::map
+#[diagnostic_item("IteratorMap")]
+pub fn impl_Iterator_for_Once::map<T, B, F>(_1: Once<T>, _2: F) -> Map<Once<T>, F>
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (B: Sized),
+    TraitClause2: (F: Sized),
+    TraitClause3: (Once<T>: Sized),
+    TraitClause4: (F: FnMut<(T,), B>),
+= <opaque>
+
+// Full name: core::iter::sources::once::{impl Iterator<T> for Once<T>}
+impl<T> "impl_Iterator_for_Once" Iterator<T> for Once<T>
+where
+    TraitClause0: (T: Sized),
+{
+    proof ImpliedClause0: (Once<T>: MetaSized) = {built_in impl MetaSized for Once<T>}
+    proof ImpliedClause1: (T: Sized) = TraitClause0
+    fn next<'_0_1> = impl_Iterator_for_Once::next<'_0_1, T>[TraitClause0]
+    fn map<B, F, TraitClause0_1: (B: Sized), TraitClause1_1: (F: Sized), TraitClause2_1: (Once<T>: Sized), TraitClause3_1: (F: FnMut<(T,), B>)> = impl_Iterator_for_Once::map<T, B, F>[TraitClause0, TraitClause0_1, TraitClause1_1, TraitClause2_1, TraitClause3_1]
+    fn filter<P, TraitClause0_1: (P: Sized), TraitClause1_1: (Once<T>: Sized), TraitClause2_1: for<'_0_2> (P: FnMut<(&'_0_2 T,), bool>)> = impl_Iterator_for_Once::filter<T, P>[TraitClause0, TraitClause0_1, TraitClause1_1, for<'_0_2> TraitClause2_1<'_0_2>]
+    vtable: lazy
+}
+
+#[diagnostic_item("IteratorMap")]
+pub fn core::iter::traits::iterator::Iterator::map<Self, B, F, Clause0_Item>(_1: Self, _2: F) -> Map<Self, F>
+where
+    TraitClause0: (Self: Iterator<Clause0_Item>),
+    TraitClause1: (B: Sized),
+    TraitClause2: (F: Sized),
+    TraitClause3: (Self: Sized),
+    TraitClause4: (F: FnMut<(Clause0_Item,), B>),
+= <opaque>
+
+#[diagnostic_item("iter_filter")]
+pub fn core::iter::traits::iterator::Iterator::filter<Self, P, Clause0_Item>(_1: Self, _2: P) -> Filter<Self, P>
+where
+    TraitClause0: (Self: Iterator<Clause0_Item>),
+    TraitClause1: (P: Sized),
+    TraitClause2: (Self: Sized),
+    TraitClause3: for<'_0_1> (P: FnMut<(&'_0_1 Clause0_Item,), bool>),
+= <opaque>
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1>;
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B> {
+  _0: A,
+  _1: B,
+}
+
+// Full name: test_crate::Family
+pub trait Family<Self, Self_peaks_ty, Self_nodes_to_pin_ty>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self_peaks_ty: Sized)
+    proof ImpliedClause2: (Self_peaks_ty: Iterator<(u64, u32)>)
+    proof ImpliedClause3: (Self_nodes_to_pin_ty: Sized)
+    proof ImpliedClause4: (Self_nodes_to_pin_ty: Iterator<u64>)
+    fn peaks;
+    fn nodes_to_pin = test_crate::Family::nodes_to_pin<Self, Self_peaks_ty, Self_nodes_to_pin_ty>[Self]
+    non-dyn-compatible
+}
+
+struct test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty> {}
+
+// Full name: test_crate::Family::nodes_to_pin::{impl FnMut<((u64, u32),), u64> for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_mut
+extern "rust-call" fn {impl FnMut<((u64, u32),), u64> for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_mut<'_0, Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>(_1: &'_0 mut test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>, tupled_args: ((u64, u32),)) -> u64
+where
+    TraitClause0: (Self: Family<Clause0_peaks_ty, Clause0_nodes_to_pin_ty>),
+    Outlives0: (Self: '_0),
+{
+    let _0: u64; // return
+    let _1: &'1 mut test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>; // arg #1
+    let tupled_args: ((u64, u32),); // arg #2
+    let _3: (u64, u32); // anonymous local
+    let pos: u64; // local
+
+    storage_live(_0)
+    storage_live(_3)
+    _3 = noretag move tupled_args._0
+    storage_live(pos)
+    pos = copy _3._0
+    _0 = copy pos
+    storage_dead(pos)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::Family::nodes_to_pin::{impl FnOnce<((u64, u32),), u64> for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_once
+extern "rust-call" fn {impl FnOnce<((u64, u32),), u64> for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_once<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>(_1: test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>, _2: ((u64, u32),)) -> u64
+where
+    TraitClause0: (Self: Family<Clause0_peaks_ty, Clause0_nodes_to_pin_ty>),
+{
+    let _0: u64; // return
+    let _1: test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>; // arg #1
+    let _2: ((u64, u32),); // arg #2
+    let _3: &'1 mut test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>; // anonymous local
+
+    storage_live(_0)
+    storage_live(_3)
+    _3 = &mut _1
+    _0 = {impl FnMut<((u64, u32),), u64> for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_mut<'2, Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>[TraitClause0](move _3, move _2)
+    ↳⚡ storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_1)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::Family::nodes_to_pin::{impl FnOnce<((u64, u32),), u64> for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}
+impl<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty> FnOnce<((u64, u32),), u64> for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>
+where
+    TraitClause0: (Self: Family<Clause0_peaks_ty, Clause0_nodes_to_pin_ty>),
+{
+    proof ImpliedClause0: (test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>: MetaSized) = {built_in impl MetaSized for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}
+    proof ImpliedClause1: (((u64, u32),): Sized) = {built_in impl Sized for ((u64, u32),)}
+    proof ImpliedClause2: (((u64, u32),): Tuple) = {built_in impl Tuple for ((u64, u32),)}
+    proof ImpliedClause3: (u64: Sized) = {built_in impl Sized for u64}
+    fn call_once = {impl FnOnce<((u64, u32),), u64> for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_once<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>[TraitClause0]
+    vtable: lazy
+}
+
+// Full name: test_crate::Family::nodes_to_pin::{impl FnMut<((u64, u32),), u64> for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}
+impl<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty> FnMut<((u64, u32),), u64> for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>
+where
+    TraitClause0: (Self: Family<Clause0_peaks_ty, Clause0_nodes_to_pin_ty>),
+{
+    proof ImpliedClause0: (test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>: MetaSized) = {built_in impl MetaSized for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}
+    proof ImpliedClause1: (test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>: FnOnce<((u64, u32),), u64>) = {impl FnOnce<((u64, u32),), u64> for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>[TraitClause0]
+    proof ImpliedClause2: (((u64, u32),): Sized) = {built_in impl Sized for ((u64, u32),)}
+    proof ImpliedClause3: (((u64, u32),): Tuple) = {built_in impl Tuple for ((u64, u32),)}
+    fn call_mut<'_0_1> = {impl FnMut<((u64, u32),), u64> for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_mut<'_0_1, Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>[TraitClause0]
+    vtable: lazy
+}
+
+struct test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty> {
+  _0: u64,
+}
+
+// Full name: test_crate::Family::nodes_to_pin::{impl FnMut<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_mut
+extern "rust-call" fn {impl FnMut<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_mut<'_0, '_1, Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>(_1: &'_1 mut test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>, tupled_args: (&'_0 (u64, u32),)) -> bool
+where
+    TraitClause0: (Self: Family<Clause0_peaks_ty, Clause0_nodes_to_pin_ty>),
+    Outlives0: (Self: '_1),
+{
+    let _0: bool; // return
+    let _1: &'1 mut test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>; // arg #1
+    let tupled_args: (&'_0 (u64, u32),); // arg #2
+    let _3: &'3 (u64, u32); // anonymous local
+    let pos: u64; // local
+    let _5: u64; // anonymous local
+    let _6: u64; // anonymous local
+
+    storage_live(_0)
+    storage_live(_3)
+    _3 = noretag move tupled_args._0
+    storage_live(pos)
+    pos = copy (*_3)._0
+    storage_live(_5)
+    _5 = copy pos
+    storage_live(_6)
+    _6 = copy (*_1)._0
+    _0 = move _5 < move _6
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(pos)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::Family::nodes_to_pin::{impl FnOnce<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_once
+extern "rust-call" fn {impl FnOnce<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_once<'_0, Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>(_1: test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>, _2: (&'_0 (u64, u32),)) -> bool
+where
+    TraitClause0: (Self: Family<Clause0_peaks_ty, Clause0_nodes_to_pin_ty>),
+{
+    let _0: bool; // return
+    let _1: test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>; // arg #1
+    let _2: (&'2 (u64, u32),); // arg #2
+    let _3: &'4 mut test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>; // anonymous local
+
+    storage_live(_0)
+    storage_live(_3)
+    _3 = &mut _1
+    _0 = {impl FnMut<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_mut<'_0, '9, Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>[TraitClause0](move _3, move _2)
+    ↳⚡ storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_1)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::Family::nodes_to_pin::{impl FnOnce<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}
+impl<'_0, Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty> FnOnce<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>
+where
+    TraitClause0: (Self: Family<Clause0_peaks_ty, Clause0_nodes_to_pin_ty>),
+{
+    proof ImpliedClause0: (test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>: MetaSized) = {built_in impl MetaSized for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}
+    proof ImpliedClause1: ((&'_0 (u64, u32),): Sized) = {built_in impl Sized for (&'_0 (u64, u32),)}
+    proof ImpliedClause2: ((&'_0 (u64, u32),): Tuple) = {built_in impl Tuple for (&'_0 (u64, u32),)}
+    proof ImpliedClause3: (bool: Sized) = {built_in impl Sized for bool}
+    fn call_once = {impl FnOnce<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_once<'_0, Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>[TraitClause0]
+    vtable: lazy
+}
+
+// Full name: test_crate::Family::nodes_to_pin::{impl FnMut<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}
+impl<'_0, Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty> FnMut<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>
+where
+    TraitClause0: (Self: Family<Clause0_peaks_ty, Clause0_nodes_to_pin_ty>),
+{
+    proof ImpliedClause0: (test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>: MetaSized) = {built_in impl MetaSized for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}
+    proof ImpliedClause1: (test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>: FnOnce<(&'_0 (u64, u32),), bool>) = {impl FnOnce<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}<'_0, Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>[TraitClause0]
+    proof ImpliedClause2: ((&'_0 (u64, u32),): Sized) = {built_in impl Sized for (&'_0 (u64, u32),)}
+    proof ImpliedClause3: ((&'_0 (u64, u32),): Tuple) = {built_in impl Tuple for (&'_0 (u64, u32),)}
+    fn call_mut<'_0_1> = {impl FnMut<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}::call_mut<'_0, '_0_1, Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>[TraitClause0]
+    vtable: lazy
+}
+
+pub fn test_crate::Family::nodes_to_pin<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>(p: u64) -> Map<Filter<Clause0_peaks_ty, test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>>, test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>>
+where
+    TraitClause0: (Self: Family<Clause0_peaks_ty, Clause0_nodes_to_pin_ty>),
+{
+    let _0: Map<Filter<Clause0_peaks_ty, test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>>, test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>>; // return
+    let p: u64; // arg #1
+    let _2: Filter<Clause0_peaks_ty, test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>>; // anonymous local
+    let _3: Clause0_peaks_ty; // anonymous local
+    let _4: u64; // anonymous local
+    let _5: test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>; // anonymous local
+    let _6: test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = copy p
+    _3 = TraitClause0::peaks(move _4)
+    ↳⚡ storage_dead(p)
+        unwind_continue
+    storage_dead(_4)
+    storage_live(_5)
+    _5 = test_crate::Family::nodes_to_pin::{closure} { _0: copy p }
+    _2 = TraitClause0::ImpliedClause2::filter<test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>>[{built_in impl Sized for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}, TraitClause0::ImpliedClause1, for<'_0_1> {impl FnMut<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}<'0, Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>[TraitClause0]](move _3, move _5)
+    ↳⚡ conditional_drop[{built_in impl Destruct for Clause0_peaks_ty}::drop_glue<'1>] _3
+        ↳⚡ storage_dead(p)
+            unwind_terminate
+        storage_dead(p)
+        unwind_continue
+    storage_dead(_5)
+    storage_dead(_3)
+    storage_live(_6)
+    _6 = test_crate::Family::nodes_to_pin::{closure#1} {  }
+    _0 = impl_Iterator_for_Filter::map<Clause0_peaks_ty, test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>, u64, test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>, (u64, u32)>[{built_in impl Sized for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}, TraitClause0::ImpliedClause2, for<'_0_1> {impl FnMut<(&'_0 (u64, u32),), bool> for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}<'2, Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>[TraitClause0], TraitClause0::ImpliedClause1, {built_in impl Sized for u64}, {built_in impl Sized for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}, {built_in impl Sized for Filter<Clause0_peaks_ty, test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>>}, {impl FnMut<((u64, u32),), u64> for test_crate::Family::nodes_to_pin::{closure#1}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>[TraitClause0]](move _2, move _6)
+    ↳⚡ conditional_drop[drop_glue<'3, Clause0_peaks_ty, test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>>[TraitClause0::ImpliedClause1, {built_in impl Sized for test_crate::Family::nodes_to_pin::{closure}<Self, Clause0_peaks_ty, Clause0_nodes_to_pin_ty>}]] _2
+        ↳⚡ storage_dead(p)
+            unwind_terminate
+        storage_dead(p)
+        unwind_continue
+    storage_dead(_6)
+    storage_dead(_2)
+    storage_dead(p)
+    return
+}
+
+// Full name: test_crate::Overrides
+pub struct Overrides {}
+
+// Full name: test_crate::{impl Family<Once<(u64, u32)>, Once<u64>> for Overrides}::nodes_to_pin
+pub fn impl_Family_for_Overrides::nodes_to_pin(p: u64) -> Once<u64>
+{
+    let _0: Once<u64>; // return
+    let p: u64; // arg #1
+    let _2: u64; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    _2 = copy p
+    _0 = once<u64>[{built_in impl Sized for u64}](move _2)
+    ↳⚡ storage_dead(p)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(p)
+    return
+}
+
+// Full name: test_crate::{impl Family<Once<(u64, u32)>, Once<u64>> for Overrides}::peaks
+pub fn peaks(size: u64) -> Once<(u64, u32)>
+{
+    let _0: Once<(u64, u32)>; // return
+    let size: u64; // arg #1
+    let _2: (u64, u32); // anonymous local
+    let _3: u64; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = copy size
+    _2 = (move _3, const 0u32)
+    storage_dead(_3)
+    _0 = once<(u64, u32)>[{built_in impl Sized for (u64, u32)}](move _2)
+    ↳⚡ storage_dead(size)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(size)
+    return
+}
+
+// Full name: test_crate::{impl Family<Once<(u64, u32)>, Once<u64>> for Overrides}
+impl "impl_Family_for_Overrides" Family<Once<(u64, u32)>, Once<u64>> for Overrides {
+    proof ImpliedClause0: (Overrides: MetaSized) = {built_in impl MetaSized for Overrides}
+    proof ImpliedClause1: (Once<(u64, u32)>: Sized) = {built_in impl Sized for Once<(u64, u32)>}
+    proof ImpliedClause2: (Once<(u64, u32)>: Iterator<(u64, u32)>) = impl_Iterator_for_Once<(u64, u32)>[{built_in impl Sized for (u64, u32)}]
+    proof ImpliedClause3: (Once<u64>: Sized) = {built_in impl Sized for Once<u64>}
+    proof ImpliedClause4: (Once<u64>: Iterator<u64>) = impl_Iterator_for_Once<u64>[{built_in impl Sized for u64}]
+    fn peaks = peaks
+    fn nodes_to_pin = impl_Family_for_Overrides::nodes_to_pin
+    non-dyn-compatible
+}
+
+// Full name: test_crate::first
+pub fn first<F, Clause1_peaks_ty, Clause1_nodes_to_pin_ty>(p: u64) -> Option<u64>
+where
+    TraitClause0: (F: Sized),
+    TraitClause1: (F: Family<Clause1_peaks_ty, Clause1_nodes_to_pin_ty>),
+{
+    let _0: Option<u64>; // return
+    let p: u64; // arg #1
+    let _2: &'1 mut Clause1_nodes_to_pin_ty; // anonymous local
+    let _3: Clause1_nodes_to_pin_ty; // anonymous local
+    let _4: u64; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = copy p
+    _3 = TraitClause1::nodes_to_pin(move _4)
+    ↳⚡ storage_dead(p)
+        unwind_continue
+    _2 = &two-phase-mut _3
+    storage_dead(_4)
+    _0 = TraitClause1::ImpliedClause4::next<'2>(move _2)
+    ↳⚡ conditional_drop[{built_in impl Destruct for Clause1_nodes_to_pin_ty}::drop_glue<'3>] _3
+        ↳⚡ storage_dead(p)
+            unwind_terminate
+        storage_dead(p)
+        unwind_continue
+    storage_dead(_2)
+    conditional_drop[{built_in impl Destruct for Clause1_nodes_to_pin_ty}::drop_glue<'4>] _3
+    ↳⚡ storage_dead(p)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(p)
+    return
+}
+
+
+
