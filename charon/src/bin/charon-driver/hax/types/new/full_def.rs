@@ -984,6 +984,11 @@ pub struct Closure<'tcx> {
     sig: PolyFnSig<'tcx>,
     /// The captured variables, which together form the closure's state.
     upvar_tys: Vec<Ty<'tcx>>,
+    /// The `extra_early_regions` of `param_env` that the inputs or the captured variables
+    /// mention.
+    extra_regions_in_inputs: Vec<PlaceholderRegion>,
+    /// The `extra_early_regions` of `param_env` that the output mentions.
+    extra_regions_in_output: Vec<PlaceholderRegion>,
     inline: InlineAttr,
     /// Computed on demand, see [`Closure::fn_trait_impls`].
     fn_trait_impls: OnceCell<FnTraitImpls<'tcx>>,
@@ -999,6 +1004,12 @@ impl<'tcx> Closure<'tcx> {
     }
     pub fn sig(&self) -> &PolyFnSig<'tcx> {
         &self.sig
+    }
+    pub fn extra_regions_in_inputs(&self) -> &[PlaceholderRegion] {
+        &self.extra_regions_in_inputs
+    }
+    pub fn extra_regions_in_output(&self) -> &[PlaceholderRegion] {
+        &self.extra_regions_in_output
     }
     pub fn upvar_tys(&self) -> &[Ty<'tcx>] {
         &self.upvar_tys
@@ -1446,7 +1457,28 @@ where
             let raw_sig = closure.sig();
             let sig = tcx.signature_unclosure(raw_sig, hir::Safety::Safe);
             let input_ty = tcx.liberate_late_bound_regions(def_id, raw_sig).inputs()[0];
+            // The unerased regions of the inputs and of the captured state, and those of the
+            // output.
+            let placeholders = |tys: &[ty::Ty<'tcx>]| {
+                let mut regions = vec![];
+                for ty in tys {
+                    tcx.for_each_free_region(ty, |r| {
+                        if let ty::RePlaceholder(p) = r.kind()
+                            && !regions.contains(&p)
+                        {
+                            regions.push(p);
+                        }
+                    });
+                }
+                regions
+            };
+            let mut input_tys = raw_sig.skip_binder().inputs().to_vec();
+            input_tys.extend(closure.upvar_tys());
+            let extra_regions_in_inputs = placeholders(&input_tys).sinto(s);
+            let extra_regions_in_output = placeholders(&[raw_sig.skip_binder().output()]).sinto(s);
             FullDefKind::Closure(Closure {
+                extra_regions_in_inputs,
+                extra_regions_in_output,
                 def_id: hax_def_id.clone(),
                 kind: closure.kind().sinto(s),
                 param_env: get_param_env(s, args),

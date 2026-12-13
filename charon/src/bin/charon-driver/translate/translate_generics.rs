@@ -607,6 +607,29 @@ impl<'tcx, 'ctx> ItemTransCtx<'tcx, 'ctx> {
         self.push_late_bound_generics_for_def(span, def)?;
 
         if let hax::FullDefKind::Closure(c) = def.kind() {
+            // Rustc erases the regions of the signature of a closure that are not higher-ranked,
+            // and we replace each with its own parameter, which loses how they relate. The output
+            // may borrow from the inputs and from the captured variables, so we require that
+            // their regions outlive those of the output.
+            let binder = self.the_only_binder_mut();
+            for output in c.extra_regions_in_output() {
+                let Some(&output) = binder.closure_extra_self_regions.get(output) else {
+                    continue;
+                };
+                for input in c.extra_regions_in_inputs() {
+                    if let Some(&input) = binder.closure_extra_self_regions.get(input)
+                        && input != output
+                    {
+                        binder
+                            .params
+                            .outlives
+                            .push(RegionBinder::empty(OutlivesPred(
+                                Region::Var(DeBruijnVar::new_at_zero(input)),
+                                Region::Var(DeBruijnVar::new_at_zero(output)),
+                            )));
+                    }
+                }
+            }
             // Add the lifetime generics coming from the higher-kindedness of the signature.
             if let TransItemSourceKind::TraitImpl(TransImplSource::Callable(..))
             | TransItemSourceKind::VTableInstance(TransImplSource::Callable(..))

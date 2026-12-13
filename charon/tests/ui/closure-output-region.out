@@ -1,0 +1,616 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::iter::adapters::map::Map
+pub opaque type Map<I, F>
+where
+    TraitClause0: (I: Sized),
+    TraitClause1: (F: Sized),
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: core::marker::Tuple
+#[fundamental]
+#[lang_item(Tuple)]
+pub trait Tuple<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Args: Sized)
+    proof ImpliedClause2: (Args: Tuple)
+    proof ImpliedClause3: (Self::Output: Sized)
+    type Output
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self::Output>
+}
+
+// Full name: core::ops::function::FnMut
+#[fundamental]
+#[lang_item(FnMut)]
+pub trait FnMut<Self, Args>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: FnOnce<Args>)
+    proof ImpliedClause2: (Args: Sized)
+    proof ImpliedClause3: (Args: Tuple)
+    fn call_mut<'_0_1>;
+    vtable: core::ops::function::FnMut::{vtable}<Args, Self::ImpliedClause1::Output>
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T>
+where
+    TraitClause0: (T: Sized),
+{
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::iter::traits::collect::FromIterator
+#[diagnostic_item("FromIterator")]
+pub trait FromIterator<Self, T>
+{
+    proof ImpliedClause0: (Self: Sized)
+    proof ImpliedClause1: (T: Sized)
+    fn from_iter<I, TraitClause0_1: (I: Sized), TraitClause1_1: (I: IntoIterator), TypeConstraint0: TraitClause1_1::Item = T>;
+    non-dyn-compatible
+}
+
+// Full name: core::iter::traits::collect::IntoIterator
+#[diagnostic_item("IntoIterator")]
+pub trait IntoIterator<Self>
+where
+    TypeConstraint0: Self::ImpliedClause3::Item = Self::Item,
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self::Item: Sized)
+    proof ImpliedClause2: (Self::IntoIter: Sized)
+    proof ImpliedClause3: (Self::IntoIter: Iterator)
+    type Item
+    type IntoIter
+    fn into_iter;
+    vtable: core::iter::traits::collect::IntoIterator::{vtable}<Self::Item, Self::IntoIter>
+}
+
+// Full name: core::iter::traits::iterator::Iterator
+#[lang_item(Iterator)]
+#[diagnostic_item("Iterator")]
+pub trait Iterator<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self::Item: Sized)
+    type Item
+    fn next<'_0_1>;
+    fn map<B, F, TraitClause0_1: (B: Sized), TraitClause1_1: (F: Sized), TraitClause2_1: (Self: Sized), TraitClause3_1: (F: FnMut<(Self::Item,)>), TypeConstraint0: TraitClause3_1::ImpliedClause1::Output = B> = core::iter::traits::iterator::Iterator::map<Self, B, F>[Self, TraitClause0_1, TraitClause1_1, TraitClause2_1, TraitClause3_1]
+    fn collect<B, TraitClause0_1: (B: Sized), TraitClause1_1: (B: FromIterator<Self::Item>), TraitClause2_1: (Self: Sized)> = core::iter::traits::iterator::Iterator::collect<Self, B>[Self, TraitClause0_1, TraitClause1_1, TraitClause2_1]
+    vtable: core::iter::traits::iterator::Iterator::{vtable}<Self::Item>
+}
+
+// Full name: core::iter::adapters::map::{impl Iterator for Map<I, F>[TraitClause0, TraitClause1]}::collect
+#[diagnostic_item("iterator_collect_fn")]
+pub fn impl_Iterator_for_Map::collect<B, I, F, B>(_1: Map<I, F>[TraitClause0, TraitClause1]) -> B
+where
+    TraitClause0: (I: Sized),
+    TraitClause1: (F: Sized),
+    TraitClause2: (I: Iterator),
+    TraitClause3: (F: FnMut<(TraitClause2::Item,)>),
+    TraitClause4: (B: Sized),
+    TraitClause5: (B: Sized),
+    TraitClause6: (B: FromIterator<B>),
+    TraitClause7: (Map<I, F>[TraitClause0, TraitClause1]: Sized),
+    TypeConstraint0: TraitClause3::ImpliedClause1::Output = B,
+= <opaque>
+
+#[diagnostic_item("IteratorMap")]
+pub fn core::iter::traits::iterator::Iterator::map<Self, B, F>(_1: Self, _2: F) -> Map<Self, F>[TraitClause3, TraitClause2]
+where
+    TraitClause0: (Self: Iterator),
+    TraitClause1: (B: Sized),
+    TraitClause2: (F: Sized),
+    TraitClause3: (Self: Sized),
+    TraitClause4: (F: FnMut<(TraitClause0::Item,)>),
+    TypeConstraint0: TraitClause4::ImpliedClause1::Output = B,
+= <opaque>
+
+#[diagnostic_item("iterator_collect_fn")]
+pub fn core::iter::traits::iterator::Iterator::collect<Self, B>(_1: Self) -> B
+where
+    TraitClause0: (Self: Iterator),
+    TraitClause1: (B: Sized),
+    TraitClause2: (B: FromIterator<TraitClause0::Item>),
+    TraitClause3: (Self: Sized),
+= <opaque>
+
+// Full name: core::ops::range::RangeTo
+#[lang_item(RangeTo)]
+pub struct RangeTo<Idx>
+where
+    TraitClause0: (Idx: Sized),
+{
+  end: Idx,
+}
+
+// Full name: core::slice::index::SliceIndex
+#[diagnostic_item("SliceIndex")]
+pub unsafe trait SliceIndex<Self, T>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (T: MetaSized)
+    proof ImpliedClause2: (Self::Output: MetaSized)
+    type Output
+    fn get<'_0_1>;
+    fn get_mut<'_0_1>;
+    fn get_unchecked;
+    fn get_unchecked_mut;
+    #[track_caller]
+    fn index<'_0_1>;
+    #[track_caller]
+    fn index_mut<'_0_1>;
+    vtable: core::slice::index::SliceIndex::{vtable}<T, Self::Output>
+}
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeTo<usize>[{built_in impl Sized for usize}]}::index_mut
+pub fn impl_SliceIndex_slice_for_RangeTo_usize::index_mut<'_0, T>(_1: RangeTo<usize>[{built_in impl Sized for usize}], _2: &'_0 mut [T]) -> &'_0 mut [T]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeTo<usize>[{built_in impl Sized for usize}]}::index
+pub fn impl_SliceIndex_slice_for_RangeTo_usize::index<'_0, T>(_1: RangeTo<usize>[{built_in impl Sized for usize}], _2: &'_0 [T]) -> &'_0 [T]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeTo<usize>[{built_in impl Sized for usize}]}::get_unchecked_mut
+pub unsafe fn impl_SliceIndex_slice_for_RangeTo_usize::get_unchecked_mut<T>(_1: RangeTo<usize>[{built_in impl Sized for usize}], _2: *mut [T]) -> *mut [T]
+where
+    TraitClause0: (T: Sized),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeTo<usize>[{built_in impl Sized for usize}]}::get_unchecked
+pub unsafe fn impl_SliceIndex_slice_for_RangeTo_usize::get_unchecked<T>(_1: RangeTo<usize>[{built_in impl Sized for usize}], _2: *const [T]) -> *const [T]
+where
+    TraitClause0: (T: Sized),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeTo<usize>[{built_in impl Sized for usize}]}::get_mut
+pub fn impl_SliceIndex_slice_for_RangeTo_usize::get_mut<'_0, T>(_1: RangeTo<usize>[{built_in impl Sized for usize}], _2: &'_0 mut [T]) -> Option<&'_0 mut [T]>[{built_in impl Sized for &'_0 mut [T]}]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeTo<usize>[{built_in impl Sized for usize}]}::get
+pub fn impl_SliceIndex_slice_for_RangeTo_usize::get<'_0, T>(_1: RangeTo<usize>[{built_in impl Sized for usize}], _2: &'_0 [T]) -> Option<&'_0 [T]>[{built_in impl Sized for &'_0 [T]}]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for RangeTo<usize>[{built_in impl Sized for usize}]}
+unsafe impl<T> "impl_SliceIndex_slice_for_RangeTo_usize" SliceIndex<[T]> for RangeTo<usize>[{built_in impl Sized for usize}]
+where
+    TraitClause0: (T: Sized),
+{
+    proof ImpliedClause0: (RangeTo<usize>[{built_in impl Sized for usize}]: MetaSized) = {built_in impl MetaSized for RangeTo<usize>[{built_in impl Sized for usize}]}
+    proof ImpliedClause1: ([T]: MetaSized) = {built_in impl MetaSized for [T]}
+    proof ImpliedClause2: ([T]: MetaSized) = {built_in impl MetaSized for [T]}
+    type Output = [T]
+    fn get<'_0_1> = impl_SliceIndex_slice_for_RangeTo_usize::get<'_0_1, T>[TraitClause0]
+    fn get_mut<'_0_1> = impl_SliceIndex_slice_for_RangeTo_usize::get_mut<'_0_1, T>[TraitClause0]
+    fn get_unchecked = impl_SliceIndex_slice_for_RangeTo_usize::get_unchecked<T>[TraitClause0]
+    fn get_unchecked_mut = impl_SliceIndex_slice_for_RangeTo_usize::get_unchecked_mut<T>[TraitClause0]
+    fn index<'_0_1> = impl_SliceIndex_slice_for_RangeTo_usize::index<'_0_1, T>[TraitClause0]
+    fn index_mut<'_0_1> = impl_SliceIndex_slice_for_RangeTo_usize::index_mut<'_0_1, T>[TraitClause0]
+    vtable: lazy
+}
+
+// Full name: core::slice::iter::Iter
+#[diagnostic_item("SliceIter")]
+pub opaque type Iter<'a, T>
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: 'a),
+    Outlives1: (T: 'a),
+
+// Full name: core::slice::iter::{impl Iterator for Iter<'a, T>[TraitClause0]}::collect
+#[diagnostic_item("iterator_collect_fn")]
+pub fn impl_Iterator_for_Iter::collect<'a, T, B>(_1: Iter<'a, T>[TraitClause0]) -> B
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (B: Sized),
+    TraitClause2: (B: FromIterator<&'a T>),
+    TraitClause3: (Iter<'a, T>[TraitClause0]: Sized),
+    Outlives0: (T: 'a),
+= <opaque>
+
+// Full name: core::slice::iter::{impl Iterator for Iter<'a, T>[TraitClause0]}::map
+#[diagnostic_item("IteratorMap")]
+pub fn impl_Iterator_for_Iter::map<'a, T, B, F>(_1: Iter<'a, T>[TraitClause0], _2: F) -> Map<Iter<'a, T>[TraitClause0], F>[TraitClause3, TraitClause2]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (B: Sized),
+    TraitClause2: (F: Sized),
+    TraitClause3: (Iter<'a, T>[TraitClause0]: Sized),
+    TraitClause4: (F: FnMut<(&'a T,)>),
+    Outlives0: (T: 'a),
+    TypeConstraint0: TraitClause4::ImpliedClause1::Output = B,
+= <opaque>
+
+// Full name: core::slice::iter::{impl Iterator for Iter<'a, T>[TraitClause0]}::next
+pub fn impl_Iterator_for_Iter::next<'a, '_1, T>(_1: &'_1 mut Iter<'a, T>[TraitClause0]) -> Option<&'a T>[{built_in impl Sized for &'a T}]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: 'a),
+    Outlives1: ('a: '_1),
+    Outlives2: (T: '_1),
+= <opaque>
+
+// Full name: core::slice::iter::{impl Iterator for Iter<'a, T>[TraitClause0]}
+impl<'a, T> "impl_Iterator_for_Iter" Iterator for Iter<'a, T>[TraitClause0]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: 'a),
+{
+    proof ImpliedClause0: (Iter<'a, T>[TraitClause0]: MetaSized) = {built_in impl MetaSized for Iter<'a, T>[TraitClause0]}
+    proof ImpliedClause1: (&'a T: Sized) = {built_in impl Sized for &'a T}
+    type Item = &'a T
+    fn next<'_0_1> = impl_Iterator_for_Iter::next<'a, '_0_1, T>[TraitClause0]
+    fn map<B, F, TraitClause0_1: (B: Sized), TraitClause1_1: (F: Sized), TraitClause2_1: (Iter<'a, T>[TraitClause0]: Sized), TraitClause3_1: (F: FnMut<(&'a T,)>), TypeConstraint0: TraitClause3_1::ImpliedClause1::Output = B> = impl_Iterator_for_Iter::map<'a, T, B, F>[TraitClause0, TraitClause0_1, TraitClause1_1, TraitClause2_1, TraitClause3_1]
+    fn collect<B, TraitClause0_1: (B: Sized), TraitClause1_1: (B: FromIterator<&'a T>), TraitClause2_1: (Iter<'a, T>[TraitClause0]: Sized)> = impl_Iterator_for_Iter::collect<'a, T, B>[TraitClause0, TraitClause0_1, TraitClause1_1, TraitClause2_1]
+    vtable: lazy
+}
+
+// Full name: core::slice::{[T]}::iter
+#[diagnostic_item("slice_iter")]
+pub fn iter<'_0, T>(_1: &'_0 [T]) -> Iter<'_0, T>[TraitClause0]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::vec::Vec
+#[diagnostic_item("Vec")]
+pub opaque type Vec<T>
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (type_error("removed allocator parameter"): Sized),
+
+// Full name: alloc::vec::{impl Index<I> for Vec<T>[TraitClause0, TraitClause2]}::index
+pub fn impl_Index_for_Vec::index<'_0, T, I, A>(_1: &'_0 Vec<T>[TraitClause0, TraitClause2], _2: I) -> &'_0 TraitClause3::Output
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (I: Sized),
+    TraitClause2: (A: Sized),
+    TraitClause3: (I: SliceIndex<[T]>),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+    Outlives2: (TraitClause3::Output: '_0),
+    Outlives3: (I: '_0),
+= <opaque>
+
+// Full name: alloc::vec::{impl FromIterator<T> for Vec<T>[TraitClause0, {built_in impl Sized for Global}]}::from_iter
+pub fn from_iter<T, I>(_1: I) -> Vec<T>[TraitClause0, {built_in impl Sized for Global}]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (I: Sized),
+    TraitClause2: (I: IntoIterator),
+    TypeConstraint0: TraitClause2::Item = T,
+= <opaque>
+
+// Full name: alloc::vec::{impl FromIterator<T> for Vec<T>[TraitClause0, {built_in impl Sized for Global}]}
+impl<T> "impl_FromIterator_for_Vec_Global" FromIterator<T> for Vec<T>[TraitClause0, {built_in impl Sized for Global}]
+where
+    TraitClause0: (T: Sized),
+{
+    proof ImpliedClause0: (Vec<T>[TraitClause0, {built_in impl Sized for Global}]: Sized) = {built_in impl Sized for Vec<T>[TraitClause0, {built_in impl Sized for Global}]}
+    proof ImpliedClause1: (T: Sized) = TraitClause0
+    fn from_iter<I, TraitClause0_1: (I: Sized), TraitClause1_1: (I: IntoIterator), TypeConstraint0: TraitClause1_1::Item = T> = from_iter<T, I>[TraitClause0, TraitClause0_1, TraitClause1_1]
+    non-dyn-compatible
+}
+
+struct () {}
+
+struct (_, _)<A, B>
+where
+    TraitClause0: (A: Sized),
+{
+  _0: A,
+  _1: B,
+}
+
+struct test_crate::second::{closure}<'_0, '_1>
+where
+    Outlives0: ('_0: '_1),
+{}
+
+// Full name: test_crate::second::{impl Fn<(&'_0 (u64, u32),)> for test_crate::second::{closure}<'_0, '_1>}::call
+extern "rust-call" fn {impl Fn<(&'_0 (u64, u32),)> for test_crate::second::{closure}<'_0, '_1>}::call<'_0, '_1, '_2>(_1: &'_2 test_crate::second::{closure}<'_0, '_1>, tupled_args: (&'_0 (u64, u32),)) -> &'_1 u32
+where
+    Outlives0: ('_0: '_1),
+    Outlives1: ('_0: '_2),
+    Outlives2: ('_1: '_2),
+{
+    let _0: &'1 u32; // return
+    let _1: &'12 test_crate::second::{closure}<'_0, '_1>; // arg #1
+    let tupled_args: (&'_0 (u64, u32),); // arg #2
+    let p: &'14 (u64, u32); // local
+
+    storage_live(_0)
+    storage_live(p)
+    p = noretag move tupled_args._0
+    _0 = &(*p)._1
+    storage_dead(p)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::second
+pub fn second<'a>(x: &'a (u64, u32)) -> &'a u32
+{
+    let _0: &'1 u32; // return
+    let x: &'3 (u64, u32); // arg #1
+    let c: test_crate::second::{closure}<'13, '14>; // local
+    let _3: &'15 u32; // anonymous local
+    let _4: &'19 test_crate::second::{closure}<'20, '21>; // anonymous local
+    let _5: (&'23 (u64, u32),); // anonymous local
+    let _6: &'24 (u64, u32); // anonymous local
+
+    storage_live(_0)
+    storage_live(c)
+    c = test_crate::second::{closure} {  }
+    fake_read(c)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = &c
+    storage_live(_5)
+    storage_live(_6)
+    _6 = copy x
+    _5 = (move _6,)
+    _3 = {impl Fn<(&'_0 (u64, u32),)> for test_crate::second::{closure}<'_0, '_1>}::call<'46, '47, '48>(move _4, move _5)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    _0 = &(*_3)
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(c)
+    storage_dead(_3)
+    storage_dead(x)
+    return
+}
+
+struct test_crate::seconds::{closure}<'_0, '_1>
+where
+    Outlives0: ('_0: '_1),
+{}
+
+// Full name: test_crate::seconds::{impl FnMut<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>}::call_mut
+extern "rust-call" fn {impl FnMut<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>}::call_mut<'_0, '_1, '_2>(_1: &'_2 mut test_crate::seconds::{closure}<'_0, '_1>, tupled_args: (&'_0 (u64, u32),)) -> &'_1 u32
+where
+    Outlives0: ('_0: '_1),
+    Outlives1: ('_0: '_2),
+    Outlives2: ('_1: '_2),
+{
+    let _0: &'1 u32; // return
+    let _1: &'12 mut test_crate::seconds::{closure}<'_0, '_1>; // arg #1
+    let tupled_args: (&'_0 (u64, u32),); // arg #2
+    let _3: &'14 (u64, u32); // anonymous local
+    let e: &'15 u32; // local
+
+    storage_live(_0)
+    storage_live(_3)
+    _3 = noretag move tupled_args._0
+    storage_live(e)
+    e = &(*_3)._1
+    _0 = copy e
+    storage_dead(e)
+    storage_dead(_3)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::seconds::{impl FnOnce<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>}::call_once
+extern "rust-call" fn {impl FnOnce<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>}::call_once<'_0, '_1>(_1: test_crate::seconds::{closure}<'_0, '_1>, _2: (&'_0 (u64, u32),)) -> &'_1 u32
+where
+    Outlives0: ('_0: '_1),
+{
+    let _0: &'1 u32; // return
+    let _1: test_crate::seconds::{closure}<'_0, '_1>; // arg #1
+    let _2: (&'13 (u64, u32),); // arg #2
+    let _3: &'15 mut test_crate::seconds::{closure}<'_0, '_1>; // anonymous local
+
+    storage_live(_0)
+    storage_live(_3)
+    _3 = &mut _1
+    _0 = {impl FnMut<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>}::call_mut<'_0, '_1, '32>(move _3, move _2)
+    ↳⚡ storage_dead(_3)
+        storage_dead(_2)
+        storage_dead(_1)
+        unwind_continue
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::seconds::{impl FnOnce<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>}
+impl<'_0, '_1> FnOnce<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>
+where
+    Outlives0: ('_0: '_1),
+{
+    proof ImpliedClause0: (test_crate::seconds::{closure}<'_0, '_1>: MetaSized) = {built_in impl MetaSized for test_crate::seconds::{closure}<'_0, '_1>}
+    proof ImpliedClause1: ((&'_0 (u64, u32),): Sized) = {built_in impl Sized for (&'_0 (u64, u32),)}
+    proof ImpliedClause2: ((&'_0 (u64, u32),): Tuple) = {built_in impl Tuple for (&'_0 (u64, u32),)}
+    proof ImpliedClause3: (&'_1 u32: Sized) = {built_in impl Sized for &'_1 u32}
+    type Output = &'_1 u32
+    fn call_once = {impl FnOnce<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>}::call_once<'_0, '_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::seconds::{impl FnMut<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>}
+impl<'_0, '_1> FnMut<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>
+where
+    Outlives0: ('_0: '_1),
+{
+    proof ImpliedClause0: (test_crate::seconds::{closure}<'_0, '_1>: MetaSized) = {built_in impl MetaSized for test_crate::seconds::{closure}<'_0, '_1>}
+    proof ImpliedClause1: (test_crate::seconds::{closure}<'_0, '_1>: FnOnce<(&'_0 (u64, u32),)>) = {impl FnOnce<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>}<'_0, '_1>
+    proof ImpliedClause2: ((&'_0 (u64, u32),): Sized) = {built_in impl Sized for (&'_0 (u64, u32),)}
+    proof ImpliedClause3: ((&'_0 (u64, u32),): Tuple) = {built_in impl Tuple for (&'_0 (u64, u32),)}
+    fn call_mut<'_0_1> = {impl FnMut<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>}::call_mut<'_0, '_1, '_0_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::seconds
+pub fn seconds<'_0>(xs: &'_0 [(u64, u32)]) -> Vec<&'_0 u32>[{built_in impl Sized for &'_0 u32}, {built_in impl Sized for Global}]
+{
+    let _0: Vec<&'8 u32>[{built_in impl Sized for &'8 u32}, {built_in impl Sized for Global}]; // return
+    let xs: &'13 [(u64, u32)]; // arg #1
+    let _2: Map<Iter<'66, (u64, u32)>[{built_in impl Sized for (u64, u32)}], test_crate::seconds::{closure}<'67, '68>>[{built_in impl Sized for Iter<'66, (u64, u32)>[{built_in impl Sized for (u64, u32)}]}, {built_in impl Sized for test_crate::seconds::{closure}<'67, '68>}]; // anonymous local
+    let _3: Iter<'78, (u64, u32)>[{built_in impl Sized for (u64, u32)}]; // anonymous local
+    let _4: &'79 [(u64, u32)]; // anonymous local
+    let _5: test_crate::seconds::{closure}<'80, '81>; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = &(*xs) with_metadata(copy xs.metadata)
+    _3 = iter<'83, (u64, u32)>[{built_in impl Sized for (u64, u32)}](move _4)
+    ↳⚡ storage_dead(xs)
+        unwind_continue
+    storage_dead(_4)
+    storage_live(_5)
+    _5 = test_crate::seconds::{closure} {  }
+    _2 = impl_Iterator_for_Iter::map<'89, (u64, u32), &'91 u32, test_crate::seconds::{closure}<'89, '102>>[{built_in impl Sized for (u64, u32)}, {built_in impl Sized for &'91 u32}, {built_in impl Sized for test_crate::seconds::{closure}<'89, '102>}, {built_in impl Sized for Iter<'89, (u64, u32)>[{built_in impl Sized for (u64, u32)}]}, {impl FnMut<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>}<'89, '102>](move _3, move _5)
+    ↳⚡ storage_dead(xs)
+        unwind_continue
+    storage_dead(_5)
+    storage_dead(_3)
+    _0 = impl_Iterator_for_Map::collect<&'309 u32, Iter<'226, (u64, u32)>[{built_in impl Sized for (u64, u32)}], test_crate::seconds::{closure}<'226, '232>, Vec<&'309 u32>[{built_in impl Sized for &'309 u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Iter<'226, (u64, u32)>[{built_in impl Sized for (u64, u32)}]}, {built_in impl Sized for test_crate::seconds::{closure}<'226, '232>}, impl_Iterator_for_Iter<'226, (u64, u32)>[{built_in impl Sized for (u64, u32)}], {impl FnMut<(&'_0 (u64, u32),)> for test_crate::seconds::{closure}<'_0, '_1>}<'226, '232>, {built_in impl Sized for &'309 u32}, {built_in impl Sized for Vec<&'309 u32>[{built_in impl Sized for &'309 u32}, {built_in impl Sized for Global}]}, impl_FromIterator_for_Vec_Global<&'309 u32>[{built_in impl Sized for &'309 u32}], {built_in impl Sized for Map<Iter<'226, (u64, u32)>[{built_in impl Sized for (u64, u32)}], test_crate::seconds::{closure}<'226, '232>>[{built_in impl Sized for Iter<'226, (u64, u32)>[{built_in impl Sized for (u64, u32)}]}, {built_in impl Sized for test_crate::seconds::{closure}<'226, '232>}]}](move _2)
+    ↳⚡ storage_dead(xs)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(xs)
+    return
+}
+
+struct test_crate::captured::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
+  _0: &'_1 Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}],
+}
+
+// Full name: test_crate::captured::{impl Fn<(usize,)> for test_crate::captured::{closure}<'_0, '_1>}::call
+extern "rust-call" fn {impl Fn<(usize,)> for test_crate::captured::{closure}<'_0, '_1>}::call<'_0, '_1, '_2>(_1: &'_2 test_crate::captured::{closure}<'_0, '_1>, tupled_args: (usize,)) -> &'_0 [u8]
+where
+    Outlives0: ('_1: '_0),
+    Outlives1: ('_0: '_2),
+    Outlives2: ('_1: '_2),
+{
+    let _0: &'1 [u8]; // return
+    let _1: &'11 test_crate::captured::{closure}<'_0, '_1>; // arg #1
+    let tupled_args: (usize,); // arg #2
+    let n: usize; // local
+    let _4: &'12 [u8]; // anonymous local
+    let _5: &'13 Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]; // anonymous local
+    let _6: RangeTo<usize>[{built_in impl Sized for usize}]; // anonymous local
+    let _7: usize; // anonymous local
+
+    storage_live(_0)
+    storage_live(n)
+    n = noretag move tupled_args._0
+    storage_live(_4)
+    storage_live(_5)
+    _5 = &(*(*_1)._0)
+    storage_live(_6)
+    storage_live(_7)
+    _7 = copy n
+    _6 = RangeTo { end: move _7 }
+    storage_dead(_7)
+    _4 = impl_Index_for_Vec::index<'16, u8, RangeTo<usize>[{built_in impl Sized for usize}], Global>[{built_in impl Sized for u8}, {built_in impl Sized for RangeTo<usize>[{built_in impl Sized for usize}]}, {built_in impl Sized for Global}, impl_SliceIndex_slice_for_RangeTo_usize<u8>[{built_in impl Sized for u8}]](move _5, move _6)
+    ↳⚡ storage_dead(n)
+        storage_dead(tupled_args)
+        storage_dead(_1)
+        unwind_continue
+    storage_dead(_6)
+    storage_dead(_5)
+    _0 = &(*_4) with_metadata(copy _4.metadata)
+    storage_dead(_4)
+    storage_dead(n)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::captured
+pub fn captured<'a>(v: &'a Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]) -> &'a [u8]
+{
+    let _0: &'1 [u8]; // return
+    let v: &'3 Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]; // arg #1
+    let c: test_crate::captured::{closure}<'11, '12>; // local
+    let _3: &'13 Vec<u8>[{built_in impl Sized for u8}, {built_in impl Sized for Global}]; // anonymous local
+    let _4: &'14 [u8]; // anonymous local
+    let _5: &'18 test_crate::captured::{closure}<'19, '20>; // anonymous local
+    let _6: (usize,); // anonymous local
+
+    storage_live(_0)
+    storage_live(c)
+    storage_live(_3)
+    _3 = &(*v)
+    c = test_crate::captured::{closure} { _0: move _3 }
+    storage_dead(_3)
+    fake_read(c)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = &c
+    storage_live(_6)
+    _6 = (const 1usize,)
+    _4 = {impl Fn<(usize,)> for test_crate::captured::{closure}<'_0, '_1>}::call<'37, '38, '39>(move _5, move _6)
+    ↳⚡ storage_dead(v)
+        unwind_continue
+    _0 = &(*_4) with_metadata(copy _4.metadata)
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(c)
+    storage_dead(_4)
+    storage_dead(v)
+    return
+}
+
+
+

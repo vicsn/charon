@@ -11,7 +11,10 @@ struct (_,)::<&'_ u8> {
   _0: &'_ u8,
 }
 
-struct test_crate::captured_ref::{closure}<'_0, '_1> {
+struct test_crate::captured_ref::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
   _0: &'_1 u8,
 }
 
@@ -30,8 +33,9 @@ pub fn captured_ref<'a>(x: &'a u8) -> test_crate::captured_ref::{closure}<'_, '_
 // Full name: test_crate::captured_ref::{impl Fn<()> for test_crate::captured_ref::{closure}<'_0, '_1>}::call
 extern "rust-call" fn {impl Fn<()> for test_crate::captured_ref::{closure}<'_0, '_1>}::call<'_0, '_1, '_2>(_1: &'_2 test_crate::captured_ref::{closure}<'_0, '_1>, tupled_args: ()) -> &'_0 u8
 where
-    Outlives0: ('_0: '_2),
-    Outlives1: ('_1: '_2),
+    Outlives0: ('_1: '_0),
+    Outlives1: ('_0: '_2),
+    Outlives2: ('_1: '_2),
 {
     let _0: &'1 u8; // return
     let _1: &'5 test_crate::captured_ref::{closure}<'_0, '_1>; // arg #1
@@ -44,11 +48,18 @@ where
     return
 }
 
-struct test_crate::captured_closure::{closure}<'_0, '_1> {
+struct test_crate::captured_closure::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
   _0: &'_1 u8,
 }
 
-struct test_crate::captured_closure::{closure#1}<'_0, '_1, '_2> {
+struct test_crate::captured_closure::{closure#1}<'_0, '_1, '_2>
+where
+    Outlives0: ('_1: '_0),
+    Outlives1: ('_2: '_0),
+{
   _0: test_crate::captured_closure::{closure}<'_, '_>,
 }
 
@@ -72,8 +83,9 @@ pub fn captured_closure<'a>(x: &'a u8) -> test_crate::captured_closure::{closure
 // Full name: test_crate::captured_closure::{impl Fn<()> for test_crate::captured_closure::{closure}<'_0, '_1>}::call
 extern "rust-call" fn {impl Fn<()> for test_crate::captured_closure::{closure}<'_0, '_1>}::call<'_0, '_1, '_2>(_1: &'_2 test_crate::captured_closure::{closure}<'_0, '_1>, tupled_args: ()) -> &'_0 u8
 where
-    Outlives0: ('_0: '_2),
-    Outlives1: ('_1: '_2),
+    Outlives0: ('_1: '_0),
+    Outlives1: ('_0: '_2),
+    Outlives2: ('_1: '_2),
 {
     let _0: &'1 u8; // return
     let _1: &'5 test_crate::captured_closure::{closure}<'_0, '_1>; // arg #1
@@ -89,9 +101,11 @@ where
 // Full name: test_crate::captured_closure::{impl Fn<()> for test_crate::captured_closure::{closure#1}<'_0, '_1, '_2>}::call
 extern "rust-call" fn {impl Fn<()> for test_crate::captured_closure::{closure#1}<'_0, '_1, '_2>}::call<'_0, '_1, '_2, '_3>(_1: &'_3 test_crate::captured_closure::{closure#1}<'_0, '_1, '_2>, tupled_args: ()) -> &'_0 u8
 where
-    Outlives0: ('_0: '_3),
-    Outlives1: ('_1: '_3),
-    Outlives2: ('_2: '_3),
+    Outlives0: ('_1: '_0),
+    Outlives1: ('_2: '_0),
+    Outlives2: ('_0: '_3),
+    Outlives3: ('_1: '_3),
+    Outlives4: ('_2: '_3),
 {
     let _0: &'1 u8; // return
     let _1: &'6 test_crate::captured_closure::{closure#1}<'_0, '_1, '_2>; // arg #1
@@ -149,7 +163,10 @@ extern "rust-call" fn {impl Fn<()> for test_crate::generic_closure::{closure}::<
     return
 }
 
-struct test_crate::captured_generic_closure::{closure}<'_0, '_1> {
+struct test_crate::captured_generic_closure::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
   _0: test_crate::generic_closure::{closure}::<&'_ u8>,
 }
 
@@ -179,8 +196,9 @@ pub fn captured_generic_closure<'a>(x: &'a u8) -> test_crate::captured_generic_c
 // Full name: test_crate::captured_generic_closure::{impl Fn<()> for test_crate::captured_generic_closure::{closure}<'_0, '_1>}::call
 extern "rust-call" fn {impl Fn<()> for test_crate::captured_generic_closure::{closure}<'_0, '_1>}::call<'_0, '_1, '_2>(_1: &'_2 test_crate::captured_generic_closure::{closure}<'_0, '_1>, tupled_args: ()) -> &'_0 u8
 where
-    Outlives0: ('_0: '_2),
-    Outlives1: ('_1: '_2),
+    Outlives0: ('_1: '_0),
+    Outlives1: ('_0: '_2),
+    Outlives2: ('_1: '_2),
 {
     let _0: &'1 u8; // return
     let _1: &'5 test_crate::captured_generic_closure::{closure}<'_0, '_1>; // arg #1
@@ -258,11 +276,17 @@ extern "rust-call" fn {impl Fn<(&'_ u8,)> for test_crate::captured_fn_ptr::{clos
     return
 }
 
-struct test_crate::captured_fn_ptr_with_free_region::{closure}<'_0, '_1> {
+struct test_crate::captured_fn_ptr_with_free_region::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
   _0: fn<'b>(&'b u8) -> &'_1 u8,
 }
 
-struct test_crate::captured_fn_ptr_with_free_region::{closure}<'_0, '_1> {
+struct test_crate::captured_fn_ptr_with_free_region::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
   _0: fn<'b>(&'b u8) -> &'_1 u8,
 }
 
@@ -281,8 +305,9 @@ pub fn captured_fn_ptr_with_free_region<'a>(f: fn<'b>(&'b u8) -> &'a u8) -> test
 // Full name: test_crate::captured_fn_ptr_with_free_region::{impl Fn<(&'_ u8,)> for test_crate::captured_fn_ptr_with_free_region::{closure}<'_0, '_1>}::call
 extern "rust-call" fn {impl Fn<(&'_ u8,)> for test_crate::captured_fn_ptr_with_free_region::{closure}<'_0, '_1>}::call<'_0, '_1, '_2, '_3>(_1: &'_3 test_crate::captured_fn_ptr_with_free_region::{closure}<'_0, '_1>, tupled_args: (&'_ u8,)) -> &'_0 u8
 where
-    Outlives0: ('_0: '_3),
-    Outlives1: ('_1: '_3),
+    Outlives0: ('_1: '_0),
+    Outlives1: ('_0: '_3),
+    Outlives2: ('_1: '_3),
 {
     let _0: &'1 u8; // return
     let _1: &'5 test_crate::captured_fn_ptr_with_free_region::{closure}<'_0, '_1>; // arg #1
@@ -324,7 +349,10 @@ impl "impl_WithItem_for_unit" WithItem for () {
     vtable: lazy
 }
 
-struct test_crate::generic_assoc_closure::{closure}::<()><'_0, '_1> {
+struct test_crate::generic_assoc_closure::{closure}::<()><'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
   _0: &'_1 u8,
 }
 
@@ -343,8 +371,9 @@ fn generic_assoc_closure::<()><'a>(x: &'a u8) -> test_crate::generic_assoc_closu
 // Full name: test_crate::generic_assoc_closure::{impl Fn<()> for test_crate::generic_assoc_closure::{closure}::<()><'_0, '_1>}::call::<()>
 extern "rust-call" fn {impl Fn<()> for test_crate::generic_assoc_closure::{closure}::<()><'_0, '_1>}::call::<()><'_0, '_1, '_2>(_1: &'_2 test_crate::generic_assoc_closure::{closure}::<()><'_0, '_1>, tupled_args: ()) -> &'_0 u8
 where
-    Outlives0: ('_0: '_2),
-    Outlives1: ('_1: '_2),
+    Outlives0: ('_1: '_0),
+    Outlives1: ('_0: '_2),
+    Outlives2: ('_1: '_2),
 {
     let _0: &'1 u8; // return
     let _1: &'5 test_crate::generic_assoc_closure::{closure}::<()><'_0, '_1>; // arg #1
@@ -357,7 +386,10 @@ where
     return
 }
 
-struct test_crate::captured_assoc_closure::{closure}<'_0, '_1> {
+struct test_crate::captured_assoc_closure::{closure}<'_0, '_1>
+where
+    Outlives0: ('_1: '_0),
+{
   _0: test_crate::generic_assoc_closure::{closure}::<()><'_, '_>,
 }
 
@@ -387,8 +419,9 @@ pub fn captured_assoc_closure<'a>(x: &'a u8) -> test_crate::captured_assoc_closu
 // Full name: test_crate::captured_assoc_closure::{impl Fn<()> for test_crate::captured_assoc_closure::{closure}<'_0, '_1>}::call
 extern "rust-call" fn {impl Fn<()> for test_crate::captured_assoc_closure::{closure}<'_0, '_1>}::call<'_0, '_1, '_2>(_1: &'_2 test_crate::captured_assoc_closure::{closure}<'_0, '_1>, tupled_args: ()) -> &'_0 u8
 where
-    Outlives0: ('_0: '_2),
-    Outlives1: ('_1: '_2),
+    Outlives0: ('_1: '_0),
+    Outlives1: ('_0: '_2),
+    Outlives2: ('_1: '_2),
 {
     let _0: &'1 u8; // return
     let _1: &'5 test_crate::captured_assoc_closure::{closure}<'_0, '_1>; // arg #1
