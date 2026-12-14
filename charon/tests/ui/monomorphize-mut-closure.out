@@ -1,0 +1,304 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1>;
+    non-dyn-compatible
+}
+
+// Full name: core::marker::Tuple
+#[fundamental]
+#[lang_item(Tuple)]
+pub trait Tuple<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::num::{u32}::wrapping_add
+pub fn wrapping_add(_1: u32, _2: u32) -> u32
+= <opaque>
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Args: Sized)
+    proof ImpliedClause2: (Args: Tuple)
+    proof ImpliedClause3: (Self::Output: Sized)
+    type Output
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self::Output>
+}
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: test_crate::Secret
+pub struct Secret<T>
+where
+    TraitClause0: (T: Sized),
+{
+  inner: T,
+}
+
+// Full name: test_crate::{Secret<T>[TraitClause0]}::expose
+pub fn expose<'_0, T, R, T2>(self: &'_0 Secret<T>[TraitClause0], f: T2) -> R
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (R: Sized),
+    TraitClause2: (T2: Sized),
+    TraitClause3: for<'_0_1> (T2: FnOnce<(&'_0_1 T,)>),
+    Outlives0: (T: '_0),
+    TypeConstraint0: for<'_0_1> TraitClause3<'_>::Output = R,
+{
+    let _0: R; // return
+    let self: &'1 Secret<T>[TraitClause0]; // arg #1
+    let f: T2; // arg #2
+    let _3: T2; // anonymous local
+    let _4: (&'4 T,); // anonymous local
+    let _5: &'5 T; // anonymous local
+    let _6: &'6 T; // anonymous local
+
+    storage_live(_0)
+    storage_live(_3)
+    _3 = move f
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = &(*self).inner
+    _5 = &(*_6)
+    _4 = (move _5,)
+    _0 = TraitClause3<'_>::call_once(move _3, move _4)
+    ↳⚡ conditional_drop[{built_in impl Destruct for T2}::drop_glue<'11>] _3
+        ↳⚡ storage_dead(f)
+            storage_dead(self)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for T2}::drop_glue<'13>] f
+        ↳⚡ storage_dead(f)
+            storage_dead(self)
+            unwind_terminate
+        storage_dead(f)
+        storage_dead(self)
+        unwind_continue
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(_6)
+    conditional_drop[{built_in impl Destruct for T2}::drop_glue<'12>] f
+    ↳⚡ storage_dead(f)
+        storage_dead(self)
+        unwind_continue
+    storage_dead(f)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::commit
+pub fn commit<'_0, '_1>(acc: &'_0 mut u32, x: &'_1 u32)
+{
+    let _0: (); // return
+    let acc: &'1 mut u32; // arg #1
+    let x: &'3 u32; // arg #2
+    let _3: u32; // anonymous local
+    let _4: u32; // anonymous local
+    let _5: u32; // anonymous local
+
+    storage_live(_0)
+    _0 = ()
+    storage_live(_3)
+    storage_live(_4)
+    _4 = copy (*acc)
+    storage_live(_5)
+    _5 = copy (*x)
+    _3 = wrapping_add(move _4, move _5)
+    ↳⚡ storage_dead(x)
+        storage_dead(acc)
+        unwind_continue
+    storage_dead(_5)
+    storage_dead(_4)
+    (*acc) = move _3
+    storage_dead(_3)
+    _0 = ()
+    storage_dead(x)
+    storage_dead(acc)
+    return
+}
+
+struct test_crate::run::{closure}<'_0> {
+  _0: &'_0 mut u32,
+}
+
+// Full name: test_crate::run::{impl FnOnce<(&'_1 u32,)> for test_crate::run::{closure}<'_0>}::call_once
+extern "rust-call" fn {impl FnOnce<(&'_1 u32,)> for test_crate::run::{closure}<'_0>}::call_once<'_0, '_1>(_1: test_crate::run::{closure}<'_0>, tupled_args: (&'_1 u32,))
+{
+    let _0: (); // return
+    let _1: test_crate::run::{closure}<'_0>; // arg #1
+    let tupled_args: (&'_1 u32,); // arg #2
+    let x: &'5 u32; // local
+    let _4: &'6 mut u32; // anonymous local
+    let _5: &'7 u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(x)
+    _0 = ()
+    x = noretag move tupled_args._0
+    storage_live(_4)
+    _4 = &two-phase-mut (*_1._0)
+    storage_live(_5)
+    _5 = &(*x)
+    _0 = commit<'11, '12>(move _4, move _5)
+    ↳⚡ storage_dead(x)
+        storage_dead(tupled_args)
+        storage_dead(_1)
+        unwind_continue
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(x)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::run::{impl FnOnce<(&'_1 u32,)> for test_crate::run::{closure}<'_0>}
+impl<'_0, '_1> FnOnce<(&'_1 u32,)> for test_crate::run::{closure}<'_0> {
+    proof ImpliedClause0: (test_crate::run::{closure}<'_0>: MetaSized) = {built_in impl MetaSized for test_crate::run::{closure}<'_0>}
+    proof ImpliedClause1: ((&'_1 u32,): Sized) = {built_in impl Sized for (&'_1 u32,)}
+    proof ImpliedClause2: ((&'_1 u32,): Tuple) = {built_in impl Tuple for (&'_1 u32,)}
+    proof ImpliedClause3: ((): Sized) = {built_in impl Sized for ()}
+    type Output = ()
+    fn call_once = {impl FnOnce<(&'_1 u32,)> for test_crate::run::{closure}<'_0>}::call_once<'_0, '_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::run
+pub fn run<'_0, '_1>(s: &'_0 Secret<u32>[{built_in impl Sized for u32}], acc: &'_1 mut u32)
+{
+    let _0: (); // return
+    let s: &'1 Secret<u32>[{built_in impl Sized for u32}]; // arg #1
+    let acc: &'3 mut u32; // arg #2
+    let _3: (); // anonymous local
+    let _4: &'4 Secret<u32>[{built_in impl Sized for u32}]; // anonymous local
+    let _5: test_crate::run::{closure}<'8>; // anonymous local
+    let _6: &'9 mut u32; // anonymous local
+
+    storage_live(_0)
+    _0 = ()
+    storage_live(_3)
+    storage_live(_4)
+    _4 = &(*s)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = &uniq (*acc)
+    _5 = test_crate::run::{closure} { _0: move _6 }
+    storage_dead(_6)
+    _3 = expose<'41, u32, (), test_crate::run::{closure}<'16>>[{built_in impl Sized for u32}, {built_in impl Sized for ()}, {built_in impl Sized for test_crate::run::{closure}<'16>}, for<'_0_1> {impl FnOnce<(&'_1 u32,)> for test_crate::run::{closure}<'_0>}<'16, '39>](move _4, move _5)
+    ↳⚡ storage_dead(acc)
+        storage_dead(s)
+        unwind_continue
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    _0 = ()
+    storage_dead(acc)
+    storage_dead(s)
+    return
+}
+
+struct test_crate::run_shared::{closure}<'_0> {
+  _0: &'_0 u32,
+}
+
+// Full name: test_crate::run_shared::{impl FnOnce<(&'_1 u32,)> for test_crate::run_shared::{closure}<'_0>}::call_once
+extern "rust-call" fn {impl FnOnce<(&'_1 u32,)> for test_crate::run_shared::{closure}<'_0>}::call_once<'_0, '_1>(_1: test_crate::run_shared::{closure}<'_0>, tupled_args: (&'_1 u32,)) -> u32
+{
+    let _0: u32; // return
+    let _1: test_crate::run_shared::{closure}<'_0>; // arg #1
+    let tupled_args: (&'_1 u32,); // arg #2
+    let x: &'4 u32; // local
+    let _4: u32; // anonymous local
+    let _5: u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(x)
+    x = noretag move tupled_args._0
+    storage_live(_4)
+    _4 = copy (*x)
+    storage_live(_5)
+    _5 = copy (*_1._0)
+    _0 = wrapping_add(move _4, move _5)
+    ↳⚡ storage_dead(x)
+        storage_dead(tupled_args)
+        storage_dead(_1)
+        unwind_continue
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(x)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::run_shared::{impl FnOnce<(&'_1 u32,)> for test_crate::run_shared::{closure}<'_0>}
+impl<'_0, '_1> FnOnce<(&'_1 u32,)> for test_crate::run_shared::{closure}<'_0> {
+    proof ImpliedClause0: (test_crate::run_shared::{closure}<'_0>: MetaSized) = {built_in impl MetaSized for test_crate::run_shared::{closure}<'_0>}
+    proof ImpliedClause1: ((&'_1 u32,): Sized) = {built_in impl Sized for (&'_1 u32,)}
+    proof ImpliedClause2: ((&'_1 u32,): Tuple) = {built_in impl Tuple for (&'_1 u32,)}
+    proof ImpliedClause3: (u32: Sized) = {built_in impl Sized for u32}
+    type Output = u32
+    fn call_once = {impl FnOnce<(&'_1 u32,)> for test_crate::run_shared::{closure}<'_0>}::call_once<'_0, '_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::run_shared
+pub fn run_shared<'_0, '_1>(s: &'_0 Secret<u32>[{built_in impl Sized for u32}], acc: &'_1 u32) -> u32
+{
+    let _0: u32; // return
+    let s: &'1 Secret<u32>[{built_in impl Sized for u32}]; // arg #1
+    let acc: &'3 u32; // arg #2
+    let _3: &'4 Secret<u32>[{built_in impl Sized for u32}]; // anonymous local
+    let _4: test_crate::run_shared::{closure}<'8>; // anonymous local
+    let _5: &'9 u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(_3)
+    _3 = &(*s)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = &(*acc)
+    _4 = test_crate::run_shared::{closure} { _0: move _5 }
+    storage_dead(_5)
+    _0 = expose<'41, u32, u32, test_crate::run_shared::{closure}<'16>>[{built_in impl Sized for u32}, {built_in impl Sized for u32}, {built_in impl Sized for test_crate::run_shared::{closure}<'16>}, for<'_0_1> {impl FnOnce<(&'_1 u32,)> for test_crate::run_shared::{closure}<'_0>}<'16, '39>](move _3, move _4)
+    ↳⚡ storage_dead(acc)
+        storage_dead(s)
+        unwind_continue
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(acc)
+    storage_dead(s)
+    return
+}
+
+
+
