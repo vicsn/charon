@@ -58,20 +58,19 @@ fn FOO() -> &'static str
 // Full name: test_crate::FOO
 static FOO: &'static str = FOO()
 
+pub const test_crate::BAR::{promoted_const}: [u8; 5usize] = [104u8, 101u8, 108u8, 108u8, 111u8]
+
 // Full name: test_crate::BAR
 fn BAR() -> &'static [u8]
 {
     let _0: &'1 [u8]; // return
     let _1: &'3 [u8; 5usize]; // anonymous local
     let _2: &'4 [u8; 5usize]; // anonymous local
-    let _3: [u8; 5usize]; // anonymous local
 
     storage_live(_0)
     storage_live(_1)
     storage_live(_2)
-    storage_live(_3)
-    _3 = [const 104u8, const 101u8, const 108u8, const 108u8, const 111u8]
-    _2 = &_3
+    _2 = &test_crate::BAR::{promoted_const}
     _1 = &(*_2)
     _0 = as_slice<'_, u8, 5usize>[{built_in impl Sized for u8}](move _1)
     ↳⚡ undefined_behavior

@@ -66,6 +66,8 @@ struct (_,)<A> {
   _0: A,
 }
 
+pub const test_crate::debug_slice::{promoted_const}: [u8; 7usize] = [2u8, 45u8, 32u8, 192u8, 1u8, 10u8, 0u8]
+
 // Full name: test_crate::debug_slice
 fn debug_slice<'_0, T>(slice: &'_0 [T])
 where
@@ -93,7 +95,6 @@ where
     let _17: &'52 [u8; 7usize]; // anonymous local
     let _18: &'58 [Argument<'59>; 1usize]; // anonymous local
     let _19: &'63 [Argument<'64>; 1usize]; // anonymous local
-    let _20: [u8; 7usize]; // anonymous local
 
     storage_live(_0)
     _0 = ()
@@ -146,9 +147,7 @@ where
         fake_read(args_13)
         storage_live(_16)
         storage_live(_17)
-        storage_live(_20)
-        _20 = [const 2u8, const 45u8, const 32u8, const 192u8, const 1u8, const 10u8, const 0u8]
-        _17 = &_20
+        _17 = &test_crate::debug_slice::{promoted_const}
         _16 = &(*_17)
         storage_live(_18)
         storage_live(_19)
@@ -179,7 +178,6 @@ where
     storage_dead(iter)
     storage_dead(_2)
     storage_dead(slice)
-    storage_dead(_20)
     return
 }
 

@@ -137,6 +137,22 @@ fn transform_constant_expr(
                     let global_ref = new_promoted_global(ctx, bval.clone(), meta.clone());
                     Place::new_global(global_ref, bval.ty().clone())
                 }
+                // A shared reference to a constant array, e.g. `b"abc"`, can outlive the
+                // function, so we put the array in a new global rather than in a local.
+                GlobalPlaceKind::Value(bval)
+                    if rk.is_none()
+                        && matches!(
+                            bval.kind(),
+                            ConstantExprKind::Array(_)
+                                | ConstantExprKind::ByteStr(_)
+                                | ConstantExprKind::RawMemory(_)
+                                | ConstantExprKind::Repeat { .. }
+                        ) =>
+                {
+                    let global_ref =
+                        new_promoted_global(ctx, bval.clone(), ConstantExpr::mk_unit());
+                    Place::new_global(global_ref, bval.ty().clone())
+                }
                 GlobalPlaceKind::Value(bval) => {
                     // Recurse on the borrowed value
                     let bval = transform_constant_expr(ctx, bval.clone());
