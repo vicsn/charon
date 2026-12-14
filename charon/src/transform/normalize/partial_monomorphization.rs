@@ -274,7 +274,7 @@ impl<'a> PartialMonomorphizer<'a> {
     pub fn new(ctx: &'a mut TransformCtx, specialize_adts: bool) -> Self {
         // Compute the types that contain `&mut` (even indirectly). We actually can ignore
         // `&'static mut`, so we simply rely on our "lifetime mutability" computation.
-        let infected_types: HashSet<_> = ctx
+        let mut infected_types: HashSet<_> = ctx
             .translated
             .type_decls
             .iter()
@@ -287,6 +287,31 @@ impl<'a> PartialMonomorphizer<'a> {
             })
             .map(|tdecl| tdecl.def_id)
             .collect();
+        // We don't compute the mutability of the lifetimes of closures, so we also look for a
+        // `&mut` in the fields of a type, e.g. the state of a closure which captures a variable by
+        // mutable borrow.
+        loop {
+            let new: Vec<_> = ctx
+                .translated
+                .type_decls
+                .iter()
+                .filter(|tdecl| !infected_types.contains(&tdecl.def_id))
+                .filter(|tdecl| {
+                    let mut infected = false;
+                    tdecl.kind.dyn_visit(|ty: &Ty| match ty.kind() {
+                        TyKind::Ref(r, _, RefKind::Mut) if !r.is_static() => infected = true,
+                        TyKind::Adt(tref) => infected |= infected_types.contains(&tref.id),
+                        _ => {}
+                    });
+                    infected
+                })
+                .map(|tdecl| tdecl.def_id)
+                .collect();
+            if new.is_empty() {
+                break;
+            }
+            infected_types.extend(new);
+        }
 
         // Record the generic params of all items.
         let generic_params: HashMap<ItemId, GenericParams> = ctx
