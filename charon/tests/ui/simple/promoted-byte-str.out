@@ -1,0 +1,305 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::ops::index::Index
+#[lang_item(Index)]
+pub trait Index<Self, Idx>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Idx: MetaSized)
+    proof ImpliedClause2: (Self::Output: MetaSized)
+    type Output
+    #[track_caller]
+    fn index<'_0_1>;
+    vtable: core::ops::index::Index::{vtable}<Idx, Self::Output>
+}
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::array::{impl Index<I> for [T; N]}::index
+pub fn impl_Index_for_array::index<'_0, T, I, const N : usize>(_1: &'_0 [T; N], _2: I) -> &'_0 TraitClause2::Output
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (I: Sized),
+    TraitClause2: ([T]: Index<I>),
+    Outlives0: (T: '_0),
+    Outlives1: (TraitClause2::Output: '_0),
+    Outlives2: (I: '_0),
+= <opaque>
+
+// Full name: core::array::{[T; N]}::as_slice
+pub fn as_slice<'_0, T, const N : usize>(_1: &'_0 [T; N]) -> &'_0 [T]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T>
+where
+    TraitClause0: (T: Sized),
+{
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::slice::index::SliceIndex
+#[diagnostic_item("SliceIndex")]
+pub unsafe trait SliceIndex<Self, T>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (T: MetaSized)
+    proof ImpliedClause2: (Self::Output: MetaSized)
+    type Output
+    fn get<'_0_1>;
+    fn get_mut<'_0_1>;
+    fn get_unchecked;
+    fn get_unchecked_mut;
+    #[track_caller]
+    fn index<'_0_1>;
+    #[track_caller]
+    fn index_mut<'_0_1>;
+    vtable: core::slice::index::SliceIndex::{vtable}<T, Self::Output>
+}
+
+// Full name: core::slice::index::{impl Index<I> for [T]}::index
+pub fn impl_Index_for_slice::index<'_0, T, I>(_1: &'_0 [T], _2: I) -> &'_0 TraitClause2::Output
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (I: Sized),
+    TraitClause2: (I: SliceIndex<[T]>),
+    Outlives0: (T: '_0),
+    Outlives1: (TraitClause2::Output: '_0),
+    Outlives2: (I: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl Index<I> for [T]}
+impl<T, I> "impl_Index_for_slice" Index<I> for [T]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (I: Sized),
+    TraitClause2: (I: SliceIndex<[T]>),
+{
+    proof ImpliedClause0: ([T]: MetaSized) = {built_in impl MetaSized for [T]}
+    proof ImpliedClause1: (I: MetaSized) = TraitClause1::ImpliedClause0
+    proof ImpliedClause2: (TraitClause2::Output: MetaSized) = TraitClause2::ImpliedClause2
+    type Output = TraitClause2::Output
+    fn index<'_0_1> = impl_Index_for_slice::index<'_0_1, T, I>[TraitClause0, TraitClause1, TraitClause2]
+    vtable: lazy
+}
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}::index_mut
+pub fn impl_SliceIndex_slice_for_usize::index_mut<'_0, T>(_1: usize, _2: &'_0 mut [T]) -> &'_0 mut T
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}::index
+pub fn impl_SliceIndex_slice_for_usize::index<'_0, T>(_1: usize, _2: &'_0 [T]) -> &'_0 T
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}::get_unchecked_mut
+#[track_caller]
+pub unsafe fn impl_SliceIndex_slice_for_usize::get_unchecked_mut<T>(_1: usize, _2: *mut [T]) -> *mut T
+where
+    TraitClause0: (T: Sized),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}::get_unchecked
+#[track_caller]
+pub unsafe fn impl_SliceIndex_slice_for_usize::get_unchecked<T>(_1: usize, _2: *const [T]) -> *const T
+where
+    TraitClause0: (T: Sized),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}::get_mut
+pub fn impl_SliceIndex_slice_for_usize::get_mut<'_0, T>(_1: usize, _2: &'_0 mut [T]) -> Option<&'_0 mut T>[{built_in impl Sized for &'_0 mut T}]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}::get
+pub fn impl_SliceIndex_slice_for_usize::get<'_0, T>(_1: usize, _2: &'_0 [T]) -> Option<&'_0 T>[{built_in impl Sized for &'_0 T}]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}
+unsafe impl<T> "impl_SliceIndex_slice_for_usize" SliceIndex<[T]> for usize
+where
+    TraitClause0: (T: Sized),
+{
+    proof ImpliedClause0: (usize: MetaSized) = {built_in impl MetaSized for usize}
+    proof ImpliedClause1: ([T]: MetaSized) = {built_in impl MetaSized for [T]}
+    proof ImpliedClause2: (T: MetaSized) = TraitClause0::ImpliedClause0
+    type Output = T
+    fn get<'_0_1> = impl_SliceIndex_slice_for_usize::get<'_0_1, T>[TraitClause0]
+    fn get_mut<'_0_1> = impl_SliceIndex_slice_for_usize::get_mut<'_0_1, T>[TraitClause0]
+    fn get_unchecked = impl_SliceIndex_slice_for_usize::get_unchecked<T>[TraitClause0]
+    fn get_unchecked_mut = impl_SliceIndex_slice_for_usize::get_unchecked_mut<T>[TraitClause0]
+    fn index<'_0_1> = impl_SliceIndex_slice_for_usize::index<'_0_1, T>[TraitClause0]
+    fn index_mut<'_0_1> = impl_SliceIndex_slice_for_usize::index_mut<'_0_1, T>[TraitClause0]
+    vtable: lazy
+}
+
+struct () {}
+
+// Full name: test_crate::label
+pub fn label() -> &'static [u8]
+{
+    let _0: &'1 [u8]; // return
+    let _1: &'3 [u8; 3usize]; // anonymous local
+    let _2: &'4 [u8; 3usize]; // anonymous local
+    let _3: [u8; 3usize]; // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = [const 97u8, const 98u8, const 99u8]
+    _2 = &_3
+    _1 = &(*_2)
+    _0 = as_slice<'_, u8, 3usize>[{built_in impl Sized for u8}](move _1)
+    ↳⚡ undefined_behavior
+    storage_dead(_1)
+    storage_dead(_2)
+    storage_dead(_3)
+    return
+}
+
+// Full name: test_crate::label_array
+pub fn label_array() -> &'static [u8; 3usize]
+{
+    let _0: &'1 [u8; 3usize]; // return
+    let _1: [u8; 3usize]; // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    _1 = [const 97u8, const 98u8, const 99u8]
+    _0 = &_1
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::pick
+pub fn pick(b: bool) -> &'static [u8]
+{
+    let _0: &'1 [u8]; // return
+    let b: bool; // arg #1
+    let _2: bool; // anonymous local
+    let _3: &'3 [u8; 3usize]; // anonymous local
+    let _4: &'4 [u8; 3usize]; // anonymous local
+    let _5: &'6 [u8; 2usize]; // anonymous local
+    let _6: &'7 [u8; 2usize]; // anonymous local
+    let _7: [u8; 3usize]; // anonymous local
+    let _8: [u8; 2usize]; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    _2 = copy b
+    if move _2 {
+    } else {
+        storage_live(_5)
+        storage_live(_6)
+        storage_live(_8)
+        _8 = [const 110u8, const 111u8]
+        _6 = &_8
+        _5 = &(*_6)
+        _0 = as_slice<'_, u8, 2usize>[{built_in impl Sized for u8}](move _5)
+        ↳⚡ undefined_behavior
+        storage_dead(_5)
+        storage_dead(_6)
+        storage_dead(_2)
+        storage_dead(b)
+        storage_dead(_8)
+        storage_dead(_7)
+        return
+    }
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_7)
+    _7 = [const 121u8, const 101u8, const 115u8]
+    _4 = &_7
+    _3 = &(*_4)
+    _0 = as_slice<'_, u8, 3usize>[{built_in impl Sized for u8}](move _3)
+    ↳⚡ undefined_behavior
+    storage_dead(_3)
+    storage_dead(_4)
+    storage_dead(_2)
+    storage_dead(b)
+    storage_dead(_8)
+    storage_dead(_7)
+    return
+}
+
+// Full name: test_crate::first
+pub fn first() -> u8
+{
+    let _0: u8; // return
+    let a: &'1 [u8; 2usize]; // local
+    let _2: &'2 [u8; 2usize]; // anonymous local
+    let _3: usize; // anonymous local
+    let _4: &'3 [u8; 2usize]; // anonymous local
+    let _5: &'4 [u8; 2usize]; // anonymous local
+    let _6: &'6 [u8; 2usize]; // anonymous local
+    let _7: [u8; 2usize]; // anonymous local
+    let _8: &'_ [u8; 2usize]; // anonymous local
+    let _9: &'_ u8; // anonymous local
+
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_7)
+    _7 = [const 1u8, const 2u8]
+    _6 = &_7
+    _5 = move _6
+    storage_live(_0)
+    storage_live(_4)
+    storage_live(a)
+    storage_live(_2)
+    _4 = move _5
+    _2 = &(*_4)
+    a = &(*_2)
+    fake_read(a)
+    set_type(typeof(a) == &'5 [u8; 2usize])
+    storage_dead(_2)
+    storage_live(_3)
+    _3 = const 0usize
+    fake_read((*a))
+    storage_live(_8)
+    _8 = &(*a)
+    storage_live(_9)
+    _9 = impl_Index_for_array::index<'_, u8, usize, 2usize>[{built_in impl Sized for u8}, {built_in impl Sized for usize}, impl_Index_for_slice<u8, usize>[{built_in impl Sized for u8}, {built_in impl Sized for usize}, impl_SliceIndex_slice_for_usize<u8>[{built_in impl Sized for u8}]]](move _8, copy _3)
+    ↳⚡ undefined_behavior
+    _0 = copy (*_9)
+    storage_dead(a)
+    storage_dead(_3)
+    storage_dead(_4)
+    storage_dead(_9)
+    storage_dead(_8)
+    storage_dead(_7)
+    storage_dead(_6)
+    storage_dead(_5)
+    return
+}
+
+
+
