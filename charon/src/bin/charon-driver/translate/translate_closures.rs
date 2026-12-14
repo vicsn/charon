@@ -802,7 +802,10 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                 .collect(),
         );
 
-        let body = if item_meta.opacity.with_private_contents().is_opaque() {
+        // The shim of a function item only calls the function, so we give it its body even when the
+        // function is opaque.
+        let is_fn_def_shim = matches!(callable.kind(), CallableKind::FnDef);
+        let body = if item_meta.opacity.with_private_contents().is_opaque() && !is_fn_def_shim {
             Body::Opaque
         } else {
             self.translate_callable_method_body(span, def, target_kind, callable, &signature)?

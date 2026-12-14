@@ -252,13 +252,26 @@ where
 = <opaque>
 
 // Full name: alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::{impl FnOnce<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]}::call_once
-pub extern "rust-call" fn call_once<'_0, T, A>(_1: for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1], _2: (&'_0 Vec<T>[TraitClause0, TraitClause1],)) -> usize
+pub extern "rust-call" fn call_once<'_0, T, A>(state: for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1], args: (&'_0 Vec<T>[TraitClause0, TraitClause1],)) -> usize
 where
     TraitClause0: (T: Sized),
     TraitClause1: (A: Sized),
     Outlives0: (T: '_0),
     Outlives1: (A: '_0),
-= <opaque>
+{
+    let _0: usize; // return
+    let state: for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]; // arg #1
+    let args: (&'_0 Vec<T>[TraitClause0, TraitClause1],); // arg #2
+
+    storage_live(_0)
+    _0 = alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0, T, A>[TraitClause0, TraitClause1](move args._0)
+    ↳⚡ storage_dead(args)
+        storage_dead(state)
+        unwind_continue
+    storage_dead(args)
+    storage_dead(state)
+    return
+}
 
 // Full name: alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::{impl FnOnce<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]}
 impl<'_0, T, A> FnOnce<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]
@@ -278,7 +291,7 @@ where
 }
 
 // Full name: alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::{impl FnMut<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]}::call_mut
-pub extern "rust-call" fn call_mut<'_0, '_1, T, A>(_1: &'_1 mut for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1], _2: (&'_0 Vec<T>[TraitClause0, TraitClause1],)) -> usize
+pub extern "rust-call" fn call_mut<'_0, '_1, T, A>(state: &'_1 mut for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1], args: (&'_0 Vec<T>[TraitClause0, TraitClause1],)) -> usize
 where
     TraitClause0: (T: Sized),
     TraitClause1: (A: Sized),
@@ -286,7 +299,20 @@ where
     Outlives1: (A: '_1),
     Outlives2: (T: '_0),
     Outlives3: (A: '_0),
-= <opaque>
+{
+    let _0: usize; // return
+    let state: &'_1 mut for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]; // arg #1
+    let args: (&'_0 Vec<T>[TraitClause0, TraitClause1],); // arg #2
+
+    storage_live(_0)
+    _0 = alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0, T, A>[TraitClause0, TraitClause1](move args._0)
+    ↳⚡ storage_dead(args)
+        storage_dead(state)
+        unwind_continue
+    storage_dead(args)
+    storage_dead(state)
+    return
+}
 
 // Full name: alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::{impl FnMut<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]}
 impl<'_0, T, A> FnMut<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]
