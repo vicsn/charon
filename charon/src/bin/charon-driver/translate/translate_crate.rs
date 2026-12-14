@@ -553,6 +553,56 @@ impl<'tcx> TranslateCtx<'tcx> {
         self.method_status.get_or_insert_with(trait_id, || {
             names.methods.map_ref(|_| MethodStatus::default())
         });
+
+        // `--lift-associated-types` can't express the associated type of an `impl Trait` returned
+        // by a method when that type has generic parameters: we hide such methods instead.
+        if !self.options.lift_associated_types.is_empty() {
+            let mut hidden = vec![];
+            for item in t.items(&self.hax_state) {
+                let hax::AssocKind::Type {
+                    data:
+                        hax::AssocTypeData::Rpitit(hax::ImplTraitInTraitData::Trait {
+                            fn_def_id, ..
+                        }),
+                } = &item.kind
+                else {
+                    continue;
+                };
+                // The type has parameters when the method has generics or captures lifetimes.
+                if !self
+                    .tcx
+                    .generics_of(item.def_id.real_rust_def_id())
+                    .own_params
+                    .is_empty()
+                {
+                    let type_id = *self.assoc_item_id_map[&item.def_id].as_type().unwrap();
+                    let method_id = *self.assoc_item_id_map[fn_def_id].as_method().unwrap();
+                    hidden.push((method_id, type_id));
+                }
+            }
+            if !hidden.is_empty() {
+                let src =
+                    TransItemSource::polymorphic(trait_def_id, TransItemSourceKind::TraitDecl);
+                let name = self.translate_name(&src)?;
+                if self
+                    .options
+                    .lift_associated_types
+                    .iter()
+                    .any(|pat| pat.matches(&self.translated, &name))
+                {
+                    for (method_id, type_id) in hidden {
+                        match &mut self.method_status[trait_id][method_id] {
+                            MethodStatus::Hidden { rpitit_types } => rpitit_types.push(type_id),
+                            status => {
+                                *status = MethodStatus::Hidden {
+                                    rpitit_types: vec![type_id],
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
         Ok(())
     }
 
@@ -613,6 +663,20 @@ impl<'tcx> TranslateCtx<'tcx> {
         def_id: &hax::DefId,
     ) -> Result<TraitMethodId, Error> {
         let method_id = self.translate_trait_method_id_no_enqueue(trait_id, def_id)?;
+        if matches!(
+            self.method_status[trait_id][method_id],
+            MethodStatus::Hidden { .. }
+        ) {
+            let span = self.def_span(def_id);
+            let name = self.translated.assoc_item_name(trait_id, method_id);
+            raise_error!(
+                self,
+                span,
+                "Method `{name}` returns an `impl Trait` whose associated type has generic \
+                parameters, which `--lift-associated-types` can't handle; `--exclude` the trait \
+                or avoid calling this method."
+            );
+        }
         self.mark_method_as_used(trait_id, method_id);
         Ok(method_id)
     }

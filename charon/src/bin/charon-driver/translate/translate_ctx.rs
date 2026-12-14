@@ -159,6 +159,12 @@ pub enum MethodStatus {
         implementors: HashSet<FunDeclId>,
     },
     Used,
+    /// The method returns an `impl Trait` whose associated type is generic (e.g. because the
+    /// method has type parameters), which `--lift-associated-types` can't express. We hide the
+    /// method and these associated types; using the method is an error.
+    Hidden {
+        rpitit_types: Vec<AssocTypeId>,
+    },
 }
 
 impl Default for MethodStatus {

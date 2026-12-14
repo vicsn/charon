@@ -263,12 +263,19 @@ impl<'tcx> TranslateCtx<'tcx> {
             MethodStatus::Used => {
                 self.enqueue_id(fun_id);
             }
+            MethodStatus::Hidden { .. } => {}
         }
     }
 
     /// Mark the method as "used", which will enqueue for translation all the implementations of
     /// that method.
     pub fn mark_method_as_used(&mut self, trait_id: TraitDeclId, method_id: TraitMethodId) {
+        if matches!(
+            self.method_status[trait_id][method_id],
+            MethodStatus::Hidden { .. }
+        ) {
+            return;
+        }
         let old_status = mem::replace(
             &mut self.method_status[trait_id][method_id],
             MethodStatus::Used,
@@ -279,8 +286,15 @@ impl<'tcx> TranslateCtx<'tcx> {
                     self.enqueue_id(fun_id);
                 }
             }
-            MethodStatus::Used => {}
+            MethodStatus::Used | MethodStatus::Hidden { .. } => {}
         }
+    }
+
+    /// Whether this associated type is the `impl Trait` of a hidden method.
+    pub fn is_hidden_rpitit(&self, trait_id: TraitDeclId, type_id: AssocTypeId) -> bool {
+        self.method_status[trait_id].iter().any(|status| {
+            matches!(status, MethodStatus::Hidden { rpitit_types } if rpitit_types.contains(&type_id))
+        })
     }
 
     /// Keep only the methods we marked as "used".
@@ -1140,6 +1154,9 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                 }
                 hax::FullDefKind::AssocTy(assoc_ty_def) => {
                     let assoc_type_id = *assoc_item_id.as_type().unwrap();
+                    if self.is_hidden_rpitit(trait_decl_id, assoc_type_id) {
+                        continue;
+                    }
                     let binder_kind = BinderKind::TraitType(trait_decl_id, assoc_type_id);
                     let assoc_ty =
                         self.translate_binder_for_def(item_span, binder_kind, &item_def, |ctx| {
@@ -1413,6 +1430,9 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                 }
                 hax::DefKind::AssocTy => {
                     let assoc_type_id = *assoc_item_id.as_type().unwrap();
+                    if self.is_hidden_rpitit(trait_id, assoc_type_id) {
+                        continue;
+                    }
                     let binder_kind = BinderKind::TraitType(trait_id, assoc_type_id);
                     let assoc_ty = match &impl_item.value {
                         Some(impl_value) => self.translate_item_binder(
