@@ -1,0 +1,376 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::iter::adapters::map::Map
+pub opaque type Map<I, F>
+where
+    TraitClause0: (I: Sized),
+    TraitClause1: (F: Sized),
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: core::marker::Tuple
+#[fundamental]
+#[lang_item(Tuple)]
+pub trait Tuple<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Args: Sized)
+    proof ImpliedClause2: (Args: Tuple)
+    proof ImpliedClause3: (Self::Output: Sized)
+    type Output
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self::Output>
+}
+
+// Full name: core::ops::function::FnMut
+#[fundamental]
+#[lang_item(FnMut)]
+pub trait FnMut<Self, Args>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: FnOnce<Args>)
+    proof ImpliedClause2: (Args: Sized)
+    proof ImpliedClause3: (Args: Tuple)
+    fn call_mut<'_0_1>;
+    vtable: core::ops::function::FnMut::{vtable}<Args, Self::ImpliedClause1::Output>
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T>
+where
+    TraitClause0: (T: Sized),
+{
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::iter::traits::collect::FromIterator
+#[diagnostic_item("FromIterator")]
+pub trait FromIterator<Self, T>
+{
+    proof ImpliedClause0: (Self: Sized)
+    proof ImpliedClause1: (T: Sized)
+    fn from_iter<I, TraitClause0_1: (I: Sized), TraitClause1_1: (I: IntoIterator), TypeConstraint0: TraitClause1_1::Item = T>;
+    non-dyn-compatible
+}
+
+// Full name: core::iter::traits::collect::IntoIterator
+#[diagnostic_item("IntoIterator")]
+pub trait IntoIterator<Self>
+where
+    TypeConstraint0: Self::ImpliedClause3::Item = Self::Item,
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self::Item: Sized)
+    proof ImpliedClause2: (Self::IntoIter: Sized)
+    proof ImpliedClause3: (Self::IntoIter: Iterator)
+    type Item
+    type IntoIter
+    fn into_iter;
+    vtable: core::iter::traits::collect::IntoIterator::{vtable}<Self::Item, Self::IntoIter>
+}
+
+// Full name: core::iter::traits::iterator::Iterator
+#[lang_item(Iterator)]
+#[diagnostic_item("Iterator")]
+pub trait Iterator<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self::Item: Sized)
+    type Item
+    fn next<'_0_1>;
+    fn map<B, F, TraitClause0_1: (B: Sized), TraitClause1_1: (F: Sized), TraitClause2_1: (Self: Sized), TraitClause3_1: (F: FnMut<(Self::Item,)>), TypeConstraint0: TraitClause3_1::ImpliedClause1::Output = B> = core::iter::traits::iterator::Iterator::map<Self, B, F>[Self, TraitClause0_1, TraitClause1_1, TraitClause2_1, TraitClause3_1]
+    fn collect<B, TraitClause0_1: (B: Sized), TraitClause1_1: (B: FromIterator<Self::Item>), TraitClause2_1: (Self: Sized)> = core::iter::traits::iterator::Iterator::collect<Self, B>[Self, TraitClause0_1, TraitClause1_1, TraitClause2_1]
+    vtable: core::iter::traits::iterator::Iterator::{vtable}<Self::Item>
+}
+
+// Full name: core::iter::adapters::map::{impl Iterator for Map<I, F>[TraitClause0, TraitClause1]}::collect
+#[diagnostic_item("iterator_collect_fn")]
+pub fn impl_Iterator_for_Map::collect<B, I, F, B>(_1: Map<I, F>[TraitClause0, TraitClause1]) -> B
+where
+    TraitClause0: (I: Sized),
+    TraitClause1: (F: Sized),
+    TraitClause2: (I: Iterator),
+    TraitClause3: (F: FnMut<(TraitClause2::Item,)>),
+    TraitClause4: (B: Sized),
+    TraitClause5: (B: Sized),
+    TraitClause6: (B: FromIterator<B>),
+    TraitClause7: (Map<I, F>[TraitClause0, TraitClause1]: Sized),
+    TypeConstraint0: TraitClause3::ImpliedClause1::Output = B,
+= <opaque>
+
+#[diagnostic_item("IteratorMap")]
+pub fn core::iter::traits::iterator::Iterator::map<Self, B, F>(_1: Self, _2: F) -> Map<Self, F>[TraitClause3, TraitClause2]
+where
+    TraitClause0: (Self: Iterator),
+    TraitClause1: (B: Sized),
+    TraitClause2: (F: Sized),
+    TraitClause3: (Self: Sized),
+    TraitClause4: (F: FnMut<(TraitClause0::Item,)>),
+    TypeConstraint0: TraitClause4::ImpliedClause1::Output = B,
+= <opaque>
+
+#[diagnostic_item("iterator_collect_fn")]
+pub fn core::iter::traits::iterator::Iterator::collect<Self, B>(_1: Self) -> B
+where
+    TraitClause0: (Self: Iterator),
+    TraitClause1: (B: Sized),
+    TraitClause2: (B: FromIterator<TraitClause0::Item>),
+    TraitClause3: (Self: Sized),
+= <opaque>
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1>;
+    non-dyn-compatible
+}
+
+// Full name: core::option::{Option<T>[TraitClause0]}::map_or
+pub fn map_or<T, U, F>(_1: Option<T>[TraitClause0], _2: U, _3: F) -> U
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (U: Sized),
+    TraitClause2: (F: Sized),
+    TraitClause3: (F: FnOnce<(T,)>),
+    TraitClause4: (F: Destruct),
+    TraitClause5: (U: Destruct),
+    TypeConstraint0: TraitClause3::Output = U,
+= <opaque>
+
+// Full name: core::slice::iter::Iter
+#[diagnostic_item("SliceIter")]
+pub opaque type Iter<'a, T>
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: 'a),
+    Outlives1: (T: 'a),
+
+// Full name: core::slice::iter::{impl Iterator for Iter<'a, T>[TraitClause0]}::collect
+#[diagnostic_item("iterator_collect_fn")]
+pub fn impl_Iterator_for_Iter::collect<'a, T, B>(_1: Iter<'a, T>[TraitClause0]) -> B
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (B: Sized),
+    TraitClause2: (B: FromIterator<&'a T>),
+    TraitClause3: (Iter<'a, T>[TraitClause0]: Sized),
+    Outlives0: (T: 'a),
+= <opaque>
+
+// Full name: core::slice::iter::{impl Iterator for Iter<'a, T>[TraitClause0]}::map
+#[diagnostic_item("IteratorMap")]
+pub fn impl_Iterator_for_Iter::map<'a, T, B, F>(_1: Iter<'a, T>[TraitClause0], _2: F) -> Map<Iter<'a, T>[TraitClause0], F>[TraitClause3, TraitClause2]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (B: Sized),
+    TraitClause2: (F: Sized),
+    TraitClause3: (Iter<'a, T>[TraitClause0]: Sized),
+    TraitClause4: (F: FnMut<(&'a T,)>),
+    Outlives0: (T: 'a),
+    TypeConstraint0: TraitClause4::ImpliedClause1::Output = B,
+= <opaque>
+
+// Full name: core::slice::iter::{impl Iterator for Iter<'a, T>[TraitClause0]}::next
+pub fn impl_Iterator_for_Iter::next<'a, '_1, T>(_1: &'_1 mut Iter<'a, T>[TraitClause0]) -> Option<&'a T>[{built_in impl Sized for &'a T}]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: 'a),
+    Outlives1: ('a: '_1),
+    Outlives2: (T: '_1),
+= <opaque>
+
+// Full name: core::slice::iter::{impl Iterator for Iter<'a, T>[TraitClause0]}
+impl<'a, T> "impl_Iterator_for_Iter" Iterator for Iter<'a, T>[TraitClause0]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: 'a),
+{
+    proof ImpliedClause0: (Iter<'a, T>[TraitClause0]: MetaSized) = {built_in impl MetaSized for Iter<'a, T>[TraitClause0]}
+    proof ImpliedClause1: (&'a T: Sized) = {built_in impl Sized for &'a T}
+    type Item = &'a T
+    fn next<'_0_1> = impl_Iterator_for_Iter::next<'a, '_0_1, T>[TraitClause0]
+    fn map<B, F, TraitClause0_1: (B: Sized), TraitClause1_1: (F: Sized), TraitClause2_1: (Iter<'a, T>[TraitClause0]: Sized), TraitClause3_1: (F: FnMut<(&'a T,)>), TypeConstraint0: TraitClause3_1::ImpliedClause1::Output = B> = impl_Iterator_for_Iter::map<'a, T, B, F>[TraitClause0, TraitClause0_1, TraitClause1_1, TraitClause2_1, TraitClause3_1]
+    fn collect<B, TraitClause0_1: (B: Sized), TraitClause1_1: (B: FromIterator<&'a T>), TraitClause2_1: (Iter<'a, T>[TraitClause0]: Sized)> = impl_Iterator_for_Iter::collect<'a, T, B>[TraitClause0, TraitClause0_1, TraitClause1_1, TraitClause2_1]
+    vtable: lazy
+}
+
+// Full name: core::slice::{[T]}::iter
+#[diagnostic_item("slice_iter")]
+pub fn iter<'_0, T>(_1: &'_0 [T]) -> Iter<'_0, T>[TraitClause0]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::vec::Vec
+#[diagnostic_item("Vec")]
+pub opaque type Vec<T>
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (type_error("removed allocator parameter"): Sized),
+
+pub fn alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0, T, A>(_1: &'_0 Vec<T>[TraitClause0, TraitClause1]) -> usize
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (A: Sized),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::{impl FnOnce<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]}::call_once
+pub extern "rust-call" fn call_once<'_0, T, A>(_1: for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1], _2: (&'_0 Vec<T>[TraitClause0, TraitClause1],)) -> usize
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (A: Sized),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+// Full name: alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::{impl FnOnce<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]}
+impl<'_0, T, A> FnOnce<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (A: Sized),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+{
+    proof ImpliedClause0: (for<'_0_2> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_2, T, A>[TraitClause0, TraitClause1]: MetaSized) = {built_in impl MetaSized for for<'_0_2> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_2, T, A>[TraitClause0, TraitClause1]}
+    proof ImpliedClause1: ((&'_0 Vec<T>[TraitClause0, TraitClause1],): Sized) = {built_in impl Sized for (&'_0 Vec<T>[TraitClause0, TraitClause1],)}
+    proof ImpliedClause2: ((&'_0 Vec<T>[TraitClause0, TraitClause1],): Tuple) = {built_in impl Tuple for (&'_0 Vec<T>[TraitClause0, TraitClause1],)}
+    proof ImpliedClause3: (usize: Sized) = {built_in impl Sized for usize}
+    type Output = usize
+    fn call_once = call_once<'_0, T, A>[TraitClause0, TraitClause1]
+    vtable: lazy
+}
+
+// Full name: alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::{impl FnMut<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]}::call_mut
+pub extern "rust-call" fn call_mut<'_0, '_1, T, A>(_1: &'_1 mut for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1], _2: (&'_0 Vec<T>[TraitClause0, TraitClause1],)) -> usize
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (A: Sized),
+    Outlives0: (T: '_1),
+    Outlives1: (A: '_1),
+    Outlives2: (T: '_0),
+    Outlives3: (A: '_0),
+= <opaque>
+
+// Full name: alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::{impl FnMut<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]}
+impl<'_0, T, A> FnMut<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (A: Sized),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+{
+    proof ImpliedClause0: (for<'_0_2> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_2, T, A>[TraitClause0, TraitClause1]: MetaSized) = {built_in impl MetaSized for for<'_0_2> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_2, T, A>[TraitClause0, TraitClause1]}
+    proof ImpliedClause1: (for<'_0_2> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_2, T, A>[TraitClause0, TraitClause1]: FnOnce<(&'_0 Vec<T>[TraitClause0, TraitClause1],)>) = {impl FnOnce<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]}<'_0, T, A>[TraitClause0, TraitClause1]
+    proof ImpliedClause2: ((&'_0 Vec<T>[TraitClause0, TraitClause1],): Sized) = {built_in impl Sized for (&'_0 Vec<T>[TraitClause0, TraitClause1],)}
+    proof ImpliedClause3: ((&'_0 Vec<T>[TraitClause0, TraitClause1],): Tuple) = {built_in impl Tuple for (&'_0 Vec<T>[TraitClause0, TraitClause1],)}
+    fn call_mut<'_0_1> = call_mut<'_0, '_0_1, T, A>[TraitClause0, TraitClause1]
+    vtable: lazy
+}
+
+// Full name: alloc::vec::{impl FromIterator<T> for Vec<T>[TraitClause0, {built_in impl Sized for Global}]}::from_iter
+pub fn from_iter<T, I>(_1: I) -> Vec<T>[TraitClause0, {built_in impl Sized for Global}]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (I: Sized),
+    TraitClause2: (I: IntoIterator),
+    TypeConstraint0: TraitClause2::Item = T,
+= <opaque>
+
+// Full name: alloc::vec::{impl FromIterator<T> for Vec<T>[TraitClause0, {built_in impl Sized for Global}]}
+impl<T> "impl_FromIterator_for_Vec_Global" FromIterator<T> for Vec<T>[TraitClause0, {built_in impl Sized for Global}]
+where
+    TraitClause0: (T: Sized),
+{
+    proof ImpliedClause0: (Vec<T>[TraitClause0, {built_in impl Sized for Global}]: Sized) = {built_in impl Sized for Vec<T>[TraitClause0, {built_in impl Sized for Global}]}
+    proof ImpliedClause1: (T: Sized) = TraitClause0
+    fn from_iter<I, TraitClause0_1: (I: Sized), TraitClause1_1: (I: IntoIterator), TypeConstraint0: TraitClause1_1::Item = T> = from_iter<T, I>[TraitClause0, TraitClause0_1, TraitClause1_1]
+    non-dyn-compatible
+}
+
+// Full name: test_crate::first_len
+pub fn first_len<'_0>(v: Option<&'_0 Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for &'_0 Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}]) -> usize
+{
+    let _0: usize; // return
+    let v: Option<&'8 Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for &'8 Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}]; // arg #1
+    let _2: Option<&'12 Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for &'12 Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}]; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    _2 = copy v
+    _0 = map_or<&'17 Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}], usize, for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for &'17 Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}, {built_in impl Sized for usize}, {built_in impl Sized for for<'_0_2> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_2, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}, {impl FnOnce<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]}<'17, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}], {built_in impl Destruct for for<'_0_2> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_2, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}, {built_in impl Destruct for usize}](move _2, const 0usize, const alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'36, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}])
+    ↳⚡ storage_dead(v)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(v)
+    return
+}
+
+// Full name: test_crate::lens
+pub fn lens<'_0>(v: &'_0 [Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]]) -> Vec<usize>[{built_in impl Sized for usize}, {built_in impl Sized for Global}]
+{
+    let _0: Vec<usize>[{built_in impl Sized for usize}, {built_in impl Sized for Global}]; // return
+    let v: &'1 [Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]]; // arg #1
+    let _2: Map<Iter<'14, Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}], for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Iter<'14, Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}]}, {built_in impl Sized for for<'_0_2> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_2, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}]; // anonymous local
+    let _3: Iter<'18, Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}]; // anonymous local
+    let _4: &'19 [Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]]; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = &(*v) with_metadata(copy v.metadata)
+    _3 = iter<'21, Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}](move _4)
+    ↳⚡ storage_dead(v)
+        unwind_continue
+    storage_dead(_4)
+    _2 = impl_Iterator_for_Iter::map<'23, Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}], usize, for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}, {built_in impl Sized for usize}, {built_in impl Sized for for<'_0_2> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_2, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}, {built_in impl Sized for Iter<'23, Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}]}, {impl FnMut<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]}<'23, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]](move _3, const alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'43, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}])
+    ↳⚡ storage_dead(v)
+        unwind_continue
+    storage_dead(_3)
+    _0 = impl_Iterator_for_Map::collect<usize, Iter<'59, Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}], for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}], Vec<usize>[{built_in impl Sized for usize}, {built_in impl Sized for Global}]>[{built_in impl Sized for Iter<'59, Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}]}, {built_in impl Sized for for<'_0_2> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_2, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}, impl_Iterator_for_Iter<'59, Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}], {impl FnMut<(&'_0 Vec<T>[TraitClause0, TraitClause1],)> for for<'_0_1> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_1, T, A>[TraitClause0, TraitClause1]}<'59, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}], {built_in impl Sized for usize}, {built_in impl Sized for Vec<usize>[{built_in impl Sized for usize}, {built_in impl Sized for Global}]}, impl_FromIterator_for_Vec_Global<usize>[{built_in impl Sized for usize}], {built_in impl Sized for Map<Iter<'59, Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}], for<'_0_2> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_2, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Iter<'59, Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]>[{built_in impl Sized for Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}]}, {built_in impl Sized for for<'_0_3> alloc::vec::{Vec<T>[TraitClause0, TraitClause1]}::len<'_0_3, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]}]}](move _2)
+    ↳⚡ storage_dead(v)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(v)
+    return
+}
+
+
+
