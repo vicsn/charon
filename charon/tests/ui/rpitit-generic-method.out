@@ -1,0 +1,424 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    proof ImpliedClause0: (Self: Sized)
+    fn clone<'_0_1>;
+    non-dyn-compatible
+}
+
+// Full name: core::convert::Into
+#[diagnostic_item("Into")]
+pub trait Into<Self, T>
+{
+    proof ImpliedClause0: (Self: Sized)
+    proof ImpliedClause1: (T: Sized)
+    fn into;
+    non-dyn-compatible
+}
+
+// Full name: core::convert::From
+#[lang_item(From)]
+#[diagnostic_item("From")]
+pub trait From<Self, T>
+{
+    proof ImpliedClause0: (Self: Sized)
+    proof ImpliedClause1: (T: Sized)
+    fn from;
+    non-dyn-compatible
+}
+
+// Full name: core::convert::{impl Into<U> for T}::into
+#[track_caller]
+pub fn into<T, U>(_1: T) -> U
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (U: Sized),
+    TraitClause2: (U: From<T>),
+= <opaque>
+
+// Full name: core::convert::{impl Into<U> for T}
+impl<T, U> "impl_Into_for_T" Into<U> for T
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (U: Sized),
+    TraitClause2: (U: From<T>),
+{
+    proof ImpliedClause0: (T: Sized) = TraitClause0
+    proof ImpliedClause1: (U: Sized) = TraitClause1
+    fn into = into<T, U>[TraitClause0, TraitClause1, TraitClause2]
+    non-dyn-compatible
+}
+
+// Full name: core::convert::{impl From<T> for T}::from
+pub fn from<T>(_1: T) -> T
+where
+    TraitClause0: (T: Sized),
+= <opaque>
+
+// Full name: core::convert::{impl From<T> for T}
+impl<T> "impl_From_for_T" From<T> for T
+where
+    TraitClause0: (T: Sized),
+{
+    proof ImpliedClause0: (T: Sized) = TraitClause0
+    proof ImpliedClause1: (T: Sized) = TraitClause0
+    fn from = from<T>[TraitClause0]
+    non-dyn-compatible
+}
+
+// Full name: core::iter::sources::once::Once
+#[diagnostic_item("IterOnce")]
+pub opaque type Once<T>
+where
+    TraitClause0: (T: Sized),
+
+// Full name: core::iter::sources::once::once
+pub fn once<T>(_1: T) -> Once<T>[TraitClause0]
+where
+    TraitClause0: (T: Sized),
+= <opaque>
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T>
+where
+    TraitClause0: (T: Sized),
+{
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::iter::traits::iterator::Iterator
+#[lang_item(Iterator)]
+#[diagnostic_item("Iterator")]
+pub trait Iterator<Self, Self_Item>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self_Item: Sized)
+    fn next<'_0_1>;
+    vtable: core::iter::traits::iterator::Iterator::{vtable}<Self_Item>
+}
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1>;
+    non-dyn-compatible
+}
+
+// Full name: core::marker::Tuple
+#[fundamental]
+#[lang_item(Tuple)]
+pub trait Tuple<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args, Self_Output>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Args: Sized)
+    proof ImpliedClause2: (Args: Tuple)
+    proof ImpliedClause3: (Self_Output: Sized)
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self_Output>
+}
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: test_crate::Strategy
+pub trait Strategy<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: Clone)
+    type spawn_ty<'_0_1, F, T>
+    where
+        TraitClause0_1: (F: Sized),
+        TraitClause1_1: (T: Sized),
+        TraitClause2_1: (F: FnOnce<(Self,), T>),
+        proof ImpliedClause0: (Self::spawn_ty<'_0_1, F, T>[TraitClause0_1, TraitClause1_1, TraitClause2_1]: Sized),
+        proof ImpliedClause1: (Self::spawn_ty<'_0_1, F, T>[TraitClause0_1, TraitClause1_1, TraitClause2_1]: Into<T>);
+    type iter_ty<'_0_1> = Once<u32>[{built_in impl Sized for u32}]
+    where
+        TypeConstraint0: Self::iter_ty<'_>::ImpliedClause1::Item = u32,
+        proof ImpliedClause0: (Self::iter_ty<'_0_1>: Sized),
+        proof ImpliedClause1: (Self::iter_ty<'_0_1>: Iterator<type_error("Can't compute Self::Type0")>);
+    fn spawn<'_0_1, F, T, TraitClause0_1: (F: Sized), TraitClause1_1: (T: Sized), TraitClause2_1: (F: FnOnce<(Self,), T>)>;
+    fn run<'_0_1> = test_crate::Strategy::run<'_0_1, Self>[Self]
+    fn iter<'_0_1> = test_crate::Strategy::iter<'_0_1, Self>[Self]
+    non-dyn-compatible
+}
+
+pub fn test_crate::Strategy::run<'_0, Self>(self: &'_0 Self, x: u32) -> u32
+where
+    TraitClause0: (Self: Strategy),
+    Outlives0: (Self: '_0),
+{
+    let _0: u32; // return
+    let self: &'1 Self; // arg #1
+    let x: u32; // arg #2
+
+    storage_live(_0)
+    _0 = copy x
+    storage_dead(x)
+    storage_dead(self)
+    return
+}
+
+pub fn test_crate::Strategy::iter<'_0, Self>(self: &'_0 Self) -> Once<u32>[{built_in impl Sized for u32}]
+where
+    TraitClause0: (Self: Strategy),
+    Outlives0: (Self: '_0),
+{
+    let _0: Once<u32>[{built_in impl Sized for u32}]; // return
+    let self: &'1 Self; // arg #1
+    let _2: u32; // anonymous local
+    let _3: &'2 Self; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = &(*self) with_metadata(copy self.metadata)
+    _2 = TraitClause0::run<'3>(move _3, const 0u32)
+    ↳⚡ storage_dead(self)
+        unwind_continue
+    storage_dead(_3)
+    _0 = once<u32>[{built_in impl Sized for u32}](move _2)
+    ↳⚡ storage_dead(self)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::Seq
+pub struct Seq {}
+
+// Full name: test_crate::{impl Clone for Seq}::clone
+#[inline(hint)]
+pub fn impl_Clone_for_Seq::clone<'_0>(self: &'_0 Seq) -> Seq
+{
+    let _0: Seq; // return
+    let self: &'1 Seq; // arg #1
+
+    storage_live(_0)
+    _0 = Seq {  }
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{impl Clone for Seq}
+impl "impl_Clone_for_Seq" Clone for Seq {
+    proof ImpliedClause0: (Seq: Sized) = {built_in impl Sized for Seq}
+    fn clone<'_0_1> = impl_Clone_for_Seq::clone<'_0_1>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::{impl Strategy for Seq}::spawn
+pub fn spawn<'_0, F, T>(self: &'_0 Seq, f: F) -> T
+where
+    TraitClause0: (F: Sized),
+    TraitClause1: (T: Sized),
+    TraitClause2: (F: FnOnce<(Seq,), T>),
+{
+    let _0: T; // return
+    let self: &'1 Seq; // arg #1
+    let f: F; // arg #2
+    let _3: F; // anonymous local
+    let _4: (Seq,); // anonymous local
+    let _5: Seq; // anonymous local
+    let _6: &'2 Seq; // anonymous local
+
+    storage_live(_0)
+    storage_live(_3)
+    _3 = move f
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = &(*self)
+    _5 = impl_Clone_for_Seq::clone<'4>(move _6)
+    ↳⚡ conditional_drop[{built_in impl Destruct for F}::drop_glue<'5>] _3
+        ↳⚡ storage_dead(f)
+            storage_dead(self)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for F}::drop_glue<'6>] f
+        ↳⚡ storage_dead(f)
+            storage_dead(self)
+            unwind_terminate
+        storage_dead(f)
+        storage_dead(self)
+        unwind_continue
+    storage_dead(_6)
+    _4 = (move _5,)
+    _0 = TraitClause2::call_once(move _3, move _4)
+    ↳⚡ conditional_drop[{built_in impl Destruct for F}::drop_glue<'5>] _3
+        ↳⚡ storage_dead(f)
+            storage_dead(self)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for F}::drop_glue<'6>] f
+        ↳⚡ storage_dead(f)
+            storage_dead(self)
+            unwind_terminate
+        storage_dead(f)
+        storage_dead(self)
+        unwind_continue
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    conditional_drop[{built_in impl Destruct for F}::drop_glue<'7>] f
+    ↳⚡ storage_dead(f)
+        storage_dead(self)
+        unwind_continue
+    storage_dead(f)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{impl Strategy for Seq}::run
+pub fn impl_Strategy_for_Seq::run<'_0>(self: &'_0 Seq, x: u32) -> u32
+{
+    let _0: u32; // return
+    let self: &'1 Seq; // arg #1
+    let x: u32; // arg #2
+
+    storage_live(_0)
+    _0 = copy x
+    storage_dead(x)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{impl Strategy for Seq}::iter
+pub fn impl_Strategy_for_Seq::iter<'_0>(self: &'_0 Seq) -> Once<u32>[{built_in impl Sized for u32}]
+{
+    let _0: Once<u32>[{built_in impl Sized for u32}]; // return
+    let self: &'1 Seq; // arg #1
+    let _2: u32; // anonymous local
+    let _3: &'2 Seq; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = &(*self)
+    _2 = impl_Strategy_for_Seq::run<'3>(move _3, const 0u32)
+    ↳⚡ storage_dead(self)
+        unwind_continue
+    storage_dead(_3)
+    _0 = once<u32>[{built_in impl Sized for u32}](move _2)
+    ↳⚡ storage_dead(self)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{impl Strategy for Seq}
+impl "impl_Strategy_for_Seq" Strategy for Seq {
+    proof ImpliedClause0: (Seq: MetaSized) = {built_in impl MetaSized for Seq}
+    proof ImpliedClause1: (Seq: Clone) = impl_Clone_for_Seq
+    type spawn_ty<'_0_1, F, T> = T
+    where
+        TraitClause0_1: (F: Sized),
+        TraitClause1_1: (T: Sized),
+        TraitClause2_1: (F: FnOnce<(Seq,), T>),
+        proof ImpliedClause0: (T: Sized) = TraitClause1_1,
+        proof ImpliedClause1: (T: Into<T>) = impl_Into_for_T<T, T>[TraitClause1_1, TraitClause1_1, impl_From_for_T<T>[TraitClause1_1]];
+    type iter_ty<'_0_1> = Once<u32>[{built_in impl Sized for u32}]
+    where
+        TypeConstraint0: impl_Strategy_for_Seq::iter_ty<'_>::ImpliedClause1::Item = u32,
+        proof ImpliedClause0: (impl_Strategy_for_Seq::iter_ty<'_0_1>: Sized) = impl_Strategy_for_Seq::iter_ty<'_>::ImpliedClause0,
+        proof ImpliedClause1: (impl_Strategy_for_Seq::iter_ty<'_0_1>: Iterator<type_error("Can't compute Self::Type0")>) = impl_Strategy_for_Seq::iter_ty<'_>::ImpliedClause1;
+    fn spawn<'_0_1, F, T, TraitClause0_1: (F: Sized), TraitClause1_1: (T: Sized), TraitClause2_1: (F: FnOnce<(Seq,), T>)> = spawn<'_0_1, F, T>[TraitClause0_1, TraitClause1_1, TraitClause2_1]
+    fn run<'_0_1> = impl_Strategy_for_Seq::run<'_0_1>
+    fn iter<'_0_1> = impl_Strategy_for_Seq::iter<'_0_1>
+    non-dyn-compatible
+}
+
+// Full name: test_crate::use_run
+pub fn use_run<'_0, S>(s: &'_0 S) -> u32
+where
+    TraitClause0: (S: Sized),
+    TraitClause1: (S: Strategy),
+    Outlives0: (S: '_0),
+{
+    let _0: u32; // return
+    let s: &'1 S; // arg #1
+    let _2: &'2 S; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    _2 = &(*s)
+    _0 = TraitClause1::run<'3>(move _2, const 1u32)
+    ↳⚡ storage_dead(s)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(s)
+    return
+}
+
+// Full name: test_crate::use_seq
+pub fn use_seq() -> u32
+{
+    let _0: u32; // return
+    let _1: &'1 Seq; // anonymous local
+    let _2: &'2 Seq; // anonymous local
+    let _3: &'3 Seq; // anonymous local
+    let _4: &'4 Seq; // anonymous local
+    let _5: &'7 Seq; // anonymous local
+    let _6: Seq; // anonymous local
+
+    storage_live(_4)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = Seq {  }
+    _5 = &_6
+    _4 = move _5
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(_1)
+    storage_live(_2)
+    _3 = move _4
+    _2 = &(*_3)
+    _1 = &(*_2)
+    _0 = use_run<'6, Seq>[{built_in impl Sized for Seq}, impl_Strategy_for_Seq](move _1)
+    ↳⚡ storage_dead(_3)
+        unwind_continue
+    storage_dead(_1)
+    storage_dead(_2)
+    storage_dead(_3)
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(_4)
+    return
+}
+
+
+
