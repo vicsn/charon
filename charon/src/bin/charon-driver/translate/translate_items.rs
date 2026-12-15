@@ -990,6 +990,14 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
             match item_def.kind() {
                 hax::FullDefKind::AssocFn(f) => {
                     let trait_method_id = *assoc_item_id.as_method().unwrap();
+                    // A hidden method is left out of the trait and its impls: we don't translate
+                    // its signature, whose `impl Trait` we can't express.
+                    if matches!(
+                        self.method_status[trait_decl_id][trait_method_id],
+                        MethodStatus::Hidden { .. }
+                    ) {
+                        continue;
+                    }
                     let method_name = self.translate_name(&item_src)?;
                     let method_opacity = self.opacity_for_name(&method_name);
                     let method_item_meta =

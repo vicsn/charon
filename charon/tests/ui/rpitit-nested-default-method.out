@@ -1,0 +1,186 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    proof ImpliedClause0: (Self: Sized)
+    fn clone<'_0_1>;
+    non-dyn-compatible
+}
+
+// Full name: core::clone::impls::{impl Clone for u32}::clone
+pub fn clone<'_0>(_1: &'_0 u32) -> u32
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u32}
+impl "impl_Clone_for_u32" Clone for u32 {
+    proof ImpliedClause0: (u32: Sized) = {built_in impl Sized for u32}
+    fn clone<'_0_1> = clone<'_0_1>
+    non-dyn-compatible
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: core::marker::{impl Copy for u32}
+impl "impl_Copy_for_u32" Copy for u32 {
+    proof ImpliedClause0: (u32: MetaSized) = {built_in impl MetaSized for u32}
+    proof ImpliedClause1: (u32: Clone) = impl_Clone_for_u32
+    non-dyn-compatible
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T>
+where
+    TraitClause0: (T: Sized),
+{
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::option::{Option<&'_0 T>[{built_in impl Sized for &'_0 T}]}::copied
+pub fn copied<'_0, T>(_1: Option<&'_0 T>[{built_in impl Sized for &'_0 T}]) -> Option<T>[TraitClause0]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Copy),
+    Outlives0: (T: '_0),
+= <opaque>
+
+pub fn core::slice::{[T]}::first<'_0, T>(_1: &'_0 [T]) -> Option<&'_0 T>[{built_in impl Sized for &'_0 T}]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: alloc::alloc::Global
+#[lang_item(GlobalAlloc)]
+pub struct Global {}
+
+// Full name: alloc::vec::Vec
+#[diagnostic_item("Vec")]
+pub opaque type Vec<T>
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (type_error("removed allocator parameter"): Sized),
+
+// Full name: alloc::vec::{impl Deref<[T]> for Vec<T>[TraitClause0, TraitClause1]}::deref
+pub fn deref<'_0, T, A>(_1: &'_0 Vec<T>[TraitClause0, TraitClause1]) -> &'_0 [T]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (A: Sized),
+    Outlives0: (T: '_0),
+    Outlives1: (A: '_0),
+= <opaque>
+
+struct () {}
+
+// Full name: test_crate::Body
+pub trait Body<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    fn items<'_0_1>;
+    non-dyn-compatible
+}
+
+// Full name: test_crate::Vecs
+pub struct Vecs {
+  _0: Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}],
+}
+
+// Full name: test_crate::{impl Body for Vecs}::items
+pub fn items<'_0>(self: &'_0 Vecs) -> &'_0 [u32]
+{
+    let _0: &'1 [u32]; // return
+    let self: &'3 Vecs; // arg #1
+    let _2: &'4 [u32]; // anonymous local
+    let _3: &'6 Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]; // anonymous local
+    let _4: &'7 Vec<u32>[{built_in impl Sized for u32}, {built_in impl Sized for Global}]; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = &(*self)._0
+    _3 = &(*_4)
+    _2 = deref<'9, u32, Global>[{built_in impl Sized for u32}, {built_in impl Sized for Global}](move _3)
+    ↳⚡ storage_dead(self)
+        unwind_continue
+    _0 = &(*_2) with_metadata(copy _2.metadata)
+    storage_dead(_3)
+    storage_dead(_4)
+    storage_dead(_2)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{impl Body for Vecs}
+impl "impl_Body_for_Vecs" Body for Vecs {
+    proof ImpliedClause0: (Vecs: MetaSized) = {built_in impl MetaSized for Vecs}
+    fn items<'_0_1> = items<'_0_1>
+    non-dyn-compatible
+}
+
+pub fn test_crate::first<'_0, B>(b: &'_0 B) -> Option<u32>[{built_in impl Sized for u32}]
+where
+    TraitClause0: (B: Sized),
+    TraitClause1: (B: Body),
+    Outlives0: (B: '_0),
+{
+    let _0: Option<u32>[{built_in impl Sized for u32}]; // return
+    let b: &'1 B; // arg #1
+    let _2: Option<&'10 u32>[{built_in impl Sized for &'10 u32}]; // anonymous local
+    let _3: &'15 [u32]; // anonymous local
+    let _4: &'16 [u32]; // anonymous local
+    let _5: &'17 B; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = &(*b)
+    _4 = TraitClause1::items<'18>(move _5)
+    ↳⚡ storage_dead(b)
+        unwind_continue
+    _3 = &(*_4) with_metadata(copy _4.metadata)
+    storage_dead(_5)
+    _2 = core::slice::{[T]}::first<'20, u32>[{built_in impl Sized for u32}](move _3)
+    ↳⚡ storage_dead(b)
+        unwind_continue
+    storage_dead(_3)
+    _0 = copied<'21, u32>[{built_in impl Sized for u32}, impl_Copy_for_u32](move _2)
+    ↳⚡ storage_dead(b)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(_4)
+    storage_dead(b)
+    return
+}
+
+
+
