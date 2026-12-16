@@ -34,7 +34,7 @@ use charon_lib::{
     export::{CrateData, multi_target},
     formatter::IntoFormatter,
     logger,
-    options::{CHARON_ARGS, CliOpts, SerializationFormat, selected_crate_var},
+    options::{CHARON_ARGS, CHARON_MODELS, CliOpts, SerializationFormat, selected_crate_var},
     pretty::FmtWithCtx,
     utils::{arg_value, arg_values},
 };
@@ -240,6 +240,10 @@ fn translate_with_cargo(
     cmd.env("CHARON_USING_CARGO", "1");
     cmd.env_remove("CARGO_PRIMARY_PACKAGE");
     cmd.env(CHARON_ARGS, serde_json::to_string(&options).unwrap());
+    cmd.env(
+        CHARON_MODELS,
+        serde_json::to_string(&options.models).unwrap(),
+    );
     // We control cargo caching as follows: `charon-driver` declares that if
     // `CHARON_SELECTED_CRATE_{crate_name}` changes, then cache should be invalidated and the
     // driver re-run. We then set it with a fresh value for all the crates that are targeted by the
@@ -319,6 +323,10 @@ fn translate_without_cargo(mut options: CliOpts) -> anyhow::Result<ExitStatus> {
     }
     cmd.args(std::mem::take(&mut options.rustc_args));
     cmd.env(CHARON_ARGS, serde_json::to_string(&options).unwrap());
+    cmd.env(
+        CHARON_MODELS,
+        serde_json::to_string(&options.models).unwrap(),
+    );
     Ok(cmd
         .spawn()
         .expect("could not run charon-driver")

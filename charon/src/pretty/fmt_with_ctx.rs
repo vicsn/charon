@@ -1470,7 +1470,7 @@ impl<C: AstFormatter> FmtWithCtx<C> for Name {
 impl Name {
     /// Print the full name, which is different from printing a `Name` since that will use the
     /// short name for impls.
-    fn full_name<'a, C: AstFormatter + 'a>(&'a self, ctx: &'a C) -> impl Display + 'a {
+    pub fn full_name<'a, C: AstFormatter + 'a>(&'a self, ctx: &'a C) -> impl Display + 'a {
         std::fmt::from_fn(move |f| {
             let ctx = &ctx.no_generics();
             let name = self

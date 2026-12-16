@@ -17,6 +17,7 @@ pub mod add_missing_info {
     pub mod compute_layout_guarantees;
     pub mod compute_short_names;
     pub mod detect_drop_flags;
+    pub mod link_models;
     pub mod link_specs;
     pub mod recover_body_comments;
     pub mod reorder_decls;
@@ -265,6 +266,8 @@ pub fn run_transformation_passes(options: &CliOpts, ctx: &mut TransformCtx) {
         // - find the recursive definitions
         // - group the mutually recursive definitions
         // This is done last to account for the final item graph, not the initial one.
+        // # Replace the items of modeled dependencies by those of their models.
+        global(&add_missing_info::link_models::Transform),
         global(&add_missing_info::reorder_decls::Transform),
         // Check that types are still consistent after the transformation passes.
         global(&typecheck_and_unify::Check::PostTransformation),

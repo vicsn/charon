@@ -18,6 +18,10 @@ use crate::{
 /// when calling charon-driver from cargo-charon.
 pub const CHARON_ARGS: &str = "CHARON_ARGS";
 
+/// The name of the environment variable that holds the serialized `--models` option when calling
+/// charon-driver from cargo-charon.
+pub const CHARON_MODELS: &str = "CHARON_MODELS";
+
 /// The name of an environment variable we use to control `cargo`'s caching, so that cargo reruns
 /// `charon-driver` on exactly the selected crates and keeps every other crate cached.
 pub fn selected_crate_var(crate_name: &str) -> String {
@@ -163,6 +167,15 @@ pub struct CliOpts {
     #[clap(long)]
     #[serde(default)]
     pub exclude: Vec<String>,
+    /// LLBC files of models of dependencies. A model is a crate with the name, paths and
+    /// signatures of the dependency it models, written in safe Rust and translated by Charon with
+    /// `--translate-all-methods`. Its items replace the items of the dependency with the same
+    /// name; their signatures must be equal.
+    // Passed to `charon-driver` in `CHARON_MODELS` rather than `CHARON_ARGS`, so that the options
+    // serialized in the output keep their shape.
+    #[clap(long = "models", value_name = "LLBC")]
+    #[serde(skip)]
+    pub models: Vec<PathBuf>,
     /// Usually we skip the bodies of foreign methods and structs with private fields. When this
     /// flag is on, we don't.
     #[clap(long)]
@@ -773,6 +786,8 @@ pub enum StartFrom {
 pub struct TranslateOptions {
     /// Items from which to start translation.
     pub start_from: Vec<StartFrom>,
+    /// LLBC files of models whose items replace those of the dependencies they model.
+    pub models: Vec<PathBuf>,
     /// The level at which to extract the MIR
     pub mir_level: MirLevel,
     /// Usually we skip the provided methods that aren't used. When this flag is on, we translate
@@ -995,6 +1010,7 @@ impl TranslateOptions {
 
         TranslateOptions {
             start_from,
+            models: options.models.clone(),
             mir_level,
             monomorphize_mut: options.monomorphize_mut,
             hide_marker_traits: options.hide_marker_traits,

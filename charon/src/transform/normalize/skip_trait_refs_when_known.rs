@@ -31,7 +31,7 @@ impl VisitAstMut for NormalizeFnPtr<'_> {
     }
 }
 
-fn normalize_method_call(ctx: &TransformCtx, fn_ptr: &FnPtr) -> Option<FnPtr> {
+pub(crate) fn normalize_method_call(ctx: &TransformCtx, fn_ptr: &FnPtr) -> Option<FnPtr> {
     let impl_trait_ref;
     let method_generics;
     let (impl_ref, method_id, method_generics) = match fn_ptr.kind.as_ref() {

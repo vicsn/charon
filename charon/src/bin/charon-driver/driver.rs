@@ -196,7 +196,7 @@ pub fn run_rustc_driver() -> Result<Option<(TransformCtx, CliOpts)>, CharonFailu
     // Retrieve the Charon options by deserializing them from the environment variable
     // (cargo-charon serialized the arguments and stored them in a specific environment
     // variable before calling cargo with `RUSTC_WRAPPER=charon-driver`).
-    let options = match env::var(options::CHARON_ARGS)
+    let mut options = match env::var(options::CHARON_ARGS)
         .ok()
         .map(|opts| serde_json::from_str::<options::CliOpts>(&opts).unwrap())
     {
@@ -212,6 +212,9 @@ pub fn run_rustc_driver() -> Result<Option<(TransformCtx, CliOpts)>, CharonFailu
             return Err(CharonFailure::CharonError(1));
         }
     };
+    if let Ok(models) = env::var(options::CHARON_MODELS) {
+        options.models = serde_json::from_str(&models).unwrap();
+    }
 
     if options.sysroot.as_deref() == Some("default") {
         // Do nothing

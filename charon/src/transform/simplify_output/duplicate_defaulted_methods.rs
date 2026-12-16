@@ -6,11 +6,15 @@ use crate::transform::{TransformCtx, ctx::TransformPass};
 pub struct Transform;
 
 impl Transform {
-    fn prepare_defaulted_method_duplicate(
+    /// A copy of the default method that `method` of `trait_impl` refers to, as a method of the
+    /// impl, and the generic arguments under which the impl refers to it. The copy has no body
+    /// when the impl is not transparent, unless `keep_body`.
+    pub(crate) fn prepare_defaulted_method_duplicate(
         ctx: &TransformCtx,
         trait_impl: &TraitImpl,
         method_id: TraitMethodId,
         method: &Binder<FunDeclRef>,
+        keep_body: bool,
     ) -> Option<(FunDecl, Binder<GenericArgs>)> {
         let original_method_id = method.skip_binder.id;
         let original_method = ctx.translated.fun_decls.get(original_method_id)?;
@@ -64,7 +68,9 @@ impl Transform {
             item_id,
             reuses_default: true,
         };
-        if !trait_impl.item_meta.opacity.is_transparent() {
+        if keep_body {
+            fun_decl.item_meta.opacity = ItemOpacity::Transparent;
+        } else if !trait_impl.item_meta.opacity.is_transparent() {
             fun_decl.body = Body::Opaque;
         }
 
@@ -93,7 +99,7 @@ impl TransformPass for Transform {
                 .iter_indexed()
                 .filter_map(|(method_id, method)| {
                     let (fun_decl, generics) = Transform::prepare_defaulted_method_duplicate(
-                        ctx, trait_impl, method_id, method,
+                        ctx, trait_impl, method_id, method, false,
                     )?;
                     Some((method_id, fun_decl, generics))
                 })
