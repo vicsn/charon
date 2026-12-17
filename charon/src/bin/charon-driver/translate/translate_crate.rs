@@ -24,7 +24,7 @@ use std::path::PathBuf;
 
 use super::translate_ctx::*;
 use crate::hax;
-use crate::hax::SInto;
+use crate::hax::{BaseState, SInto};
 use charon_lib::ast::*;
 use charon_lib::name_matcher::NamePattern;
 use charon_lib::options::{CliOpts, ConstHandling, StartFrom, TranslateOptions};
@@ -397,6 +397,11 @@ impl<'tcx> TranslateCtx<'tcx> {
             return Some(trait_item_id);
         }
         let kind = self.base_kind_for_item(def_id)?;
+        if self.options.monomorphize_with_hax
+            && matches!(def_id.kind, hax::DefKind::Impl { of_trait: true })
+        {
+            self.enqueue_mono_impl_methods(def_id, parent);
+        }
         let item_src = if self.options.monomorphize_with_hax {
             if let Ok(def) = self.poly_hax_def(def_id)
                 && !def.has_any_generics()
@@ -413,6 +418,46 @@ impl<'tcx> TranslateCtx<'tcx> {
         let id = self.register_and_enqueue(&None, item_src);
         self.record_containment(parent, id);
         Some(id)
+    }
+
+    /// In mono mode, the associated items of a trait impl are not translated with the impl. When
+    /// extraction starts from a trait impl without generics, start from each method of its trait
+    /// that has no type parameters of its own, instantiated for the impl: the impl's method, or
+    /// the trait's provided method.
+    fn enqueue_mono_impl_methods(&mut self, def_id: &hax::DefId, parent: ContainmentNode) {
+        let Some(impl_id) = def_id.as_real_def_id() else {
+            return;
+        };
+        let tcx = self.tcx;
+        if !tcx.generics_of(impl_id).own_params.is_empty() {
+            return;
+        }
+        let trait_ref = tcx.impl_trait_ref(impl_id).skip_binder();
+        let state = self.hax_state.with_rustc_owner(impl_id);
+        for item in tcx.associated_items(trait_ref.def_id).in_definition_order() {
+            if !item.is_fn() {
+                continue;
+            }
+            let generics = tcx.generics_of(item.def_id);
+            if generics
+                .own_params
+                .iter()
+                .any(|p| !matches!(p.kind, ty::GenericParamDefKind::Lifetime))
+            {
+                continue;
+            }
+            let args = ty::GenericArgs::for_item(tcx, item.def_id, |param, _| {
+                if (param.index as usize) < trait_ref.args.len() {
+                    trait_ref.args[param.index as usize]
+                } else {
+                    tcx.lifetimes.re_erased.into()
+                }
+            });
+            let item_ref = hax::ItemRef::translate(&state, item.def_id, args);
+            let src = TransItemSource::monomorphic(&item_ref, TransItemSourceKind::Fun);
+            let id = self.register_and_enqueue(&None, src);
+            self.record_containment(parent, id);
+        }
     }
 
     /// Record that the parent contains the child, for the purposes of computing which items are
