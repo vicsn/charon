@@ -11,7 +11,7 @@ use std::{
 use super::translate_crate::RustcItem;
 use super::translate_ctx::*;
 use crate::hax;
-use crate::hax::{DefPathItem, SInto};
+use crate::hax::{BaseState, DefPathItem, SInto};
 use charon_lib::{ast::*, name_matcher::NamePattern};
 
 // Spans
@@ -339,6 +339,48 @@ impl<'tcx> TranslateCtx<'tcx> {
         Ok(path_elem)
     }
 
+    /// Whether `def_id` is a method or a const declared by a hidden trait.
+    pub(crate) fn is_hidden_trait_item(&self, def_id: &hax::DefId) -> bool {
+        def_id
+            .as_real_def_id()
+            .and_then(|def_id| self.tcx.trait_of_assoc(def_id))
+            .is_some_and(|trait_id| self.hidden_traits.contains(&trait_id))
+    }
+
+    /// For an implementation of a hidden trait, the path element `impl<..> Ty` of its items:
+    /// `ImplElem::Ty` of the implementing type under the implementation's generics.
+    fn hidden_impl_elem(
+        &mut self,
+        span: Span,
+        impl_id: &hax::DefId,
+    ) -> Result<Option<PathElem>, Error> {
+        if !matches!(impl_id.kind, hax::DefKind::Impl { of_trait: true }) {
+            return Ok(None);
+        }
+        let Some(rust_impl_id) = impl_id.as_real_def_id() else {
+            return Ok(None);
+        };
+        let trait_ref = self.tcx.impl_trait_ref(rust_impl_id).skip_binder();
+        if !self.hidden_traits.contains(&trait_ref.def_id) {
+            return Ok(None);
+        }
+        let item = RustcItem::Poly(impl_id.clone());
+        let full_def = self.hax_def_for_item(&item)?;
+        let self_ty: hax::Ty = trait_ref
+            .self_ty()
+            .sinto(&self.hax_state.with_rustc_owner(rust_impl_id));
+        let item_src = TransItemSource::new(item, TransItemSourceKind::InherentImpl);
+        let item_id = ItemOrModuleId::Module(item_src.def_id().real_rust_def_id());
+        let mut bt_ctx = ItemTransCtx::new(item_src, item_id, self);
+        bt_ctx.translate_item_generics(span, &full_def, &TransItemSourceKind::InherentImpl)?;
+        let ty = bt_ctx.translate_ty(span, &self_ty)?;
+        Ok(Some(PathElem::Impl(ImplElem::Ty(Box::new(Binder {
+            kind: BinderKind::InherentImplBlock,
+            params: bt_ctx.into_generics(),
+            skip_binder: ty,
+        })))))
+    }
+
     /// Retrieve the name for this [`hax::DefId`]. Because a given `DefId` may give rise to several
     /// charon items, prefer to use `translate_name` when possible.
     ///
@@ -390,8 +432,19 @@ impl<'tcx> TranslateCtx<'tcx> {
         trace!("Computing name for `{def_id:?}`");
 
         let is_builtin = def_id.as_synthetic(&self.hax_state).is_some();
+        let span = self.def_span(def_id);
         let parent_name = if !is_builtin && let Some(parent_id) = def_id.parent(&self.hax_state) {
-            if let RustcItem::Mono(item_ref) = item
+            if let Some(elem) = self.hidden_impl_elem(span, &parent_id)? {
+                // An item of an implementation of a hidden trait is a free item: the
+                // implementation is not translated (nor registered), so we name the item after the
+                // implementing type, like an inherent item.
+                let mut name = match parent_id.parent(&self.hax_state) {
+                    Some(module) => self.name_for_item(&RustcItem::Poly(module))?,
+                    None => Name { name: Vec::new() },
+                };
+                name.name.push(elem);
+                name
+            } else if let RustcItem::Mono(item_ref) = item
                 && let Some(parent_item) = item_ref.typing_parent(&self.hax_state)
             {
                 self.name_for_item(&RustcItem::Mono(parent_item))?
@@ -401,7 +454,6 @@ impl<'tcx> TranslateCtx<'tcx> {
         } else {
             Name { name: Vec::new() }
         };
-        let span = self.def_span(def_id);
         let mut name = parent_name;
         if let Some(path_elem) = self.path_elem_for_def(span, item)? {
             name.name.push(path_elem);

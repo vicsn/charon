@@ -43,6 +43,33 @@ pub trait Clone<Self>
     non-dyn-compatible
 }
 
+// Full name: core::array::repeat
+pub fn repeat<T, const N : usize>(_1: T) -> [T; N]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Clone),
+= <opaque>
+
+struct () {}
+
+// Full name: core::hash::Hasher
+pub trait Hasher<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    fn finish<'_0_1>;
+    fn write<'_0_1, '_1_1>;
+    vtable: core::hash::Hasher::{vtable}
+}
+
+pub fn core::array::{[T; N]}::hash<'_0, '_1, T, H, const N : usize>(_1: &'_0 [T; N], _2: &'_1 mut H)
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (H: Sized),
+    TraitClause2: (H: Hasher),
+    Outlives0: (T: '_0),
+    Outlives1: (H: '_1),
+= <opaque>
+
 // Full name: core::clone::TrivialClone
 #[lang_item(TrivialClone)]
 pub unsafe trait TrivialClone<Self>
@@ -52,7 +79,16 @@ pub unsafe trait TrivialClone<Self>
     non-dyn-compatible
 }
 
-struct () {}
+// Full name: core::clone::impls::{impl Clone for u8}::clone
+pub fn impl_Clone_for_u8::clone<'_0>(_1: &'_0 u8) -> u8
+= <opaque>
+
+// Full name: core::clone::impls::{impl Clone for u8}
+impl "impl_Clone_for_u8" Clone for u8 {
+    proof ImpliedClause0: (u8: Sized) = {built_in impl Sized for u8}
+    fn clone<'_0_1> = impl_Clone_for_u8::clone<'_0_1>
+    non-dyn-compatible
+}
 
 // Full name: core::cmp::Eq
 #[diagnostic_item("Eq")]
@@ -97,6 +133,21 @@ pub trait Copy<Self>
     non-dyn-compatible
 }
 
+// Full name: core::result::Result
+#[diagnostic_item("Result")]
+pub enum Result<T, E>
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (E: Sized),
+{
+  Ok { _0: T },
+  Err { _0: E },
+}
+
+struct str {
+  _0: [u8],
+}
+
 // Full name: test_crate::Digest
 pub trait Digest<Self>
 {
@@ -114,7 +165,7 @@ pub struct Sha {
 
 // Full name: test_crate::{impl Clone for Sha}::clone
 #[inline(hint)]
-pub fn clone<'_0>(self: &'_0 Sha) -> Sha
+pub fn impl_Clone_for_Sha::clone<'_0>(self: &'_0 Sha) -> Sha
 {
     let _0: Sha; // return
     let self: &'1 Sha; // arg #1
@@ -128,7 +179,7 @@ pub fn clone<'_0>(self: &'_0 Sha) -> Sha
 // Full name: test_crate::{impl Clone for Sha}
 impl "impl_Clone_for_Sha" Clone for Sha {
     proof ImpliedClause0: (Sha: Sized) = {built_in impl Sized for Sha}
-    fn clone<'_0_1> = clone<'_0_1>
+    fn clone<'_0_1> = impl_Clone_for_Sha::clone<'_0_1>
     non-dyn-compatible
 }
 
@@ -203,6 +254,132 @@ impl "impl_Eq_for_Sha" Eq for Sha {
     proof ImpliedClause0: (Sha: PartialEq<Sha>) = impl_PartialEq_Sha_for_Sha
     fn assert_fields_are_eq<'_0_1> = impl_Eq_for_Sha::assert_fields_are_eq<'_0_1>
     non-dyn-compatible
+}
+
+pub const test_crate::{Sha}::fmt::{promoted_const}: str = "Sha" with_metadata(3usize)
+
+// Full name: test_crate::{Sha}::fmt
+#[inline(hint)]
+pub fn fmt<'_0, '_1, '_2>(self: &'_0 Sha, f: &'_1 mut Formatter<'_2>) -> Result<(), Error>[{built_in impl Sized for ()}, {built_in impl Sized for Error}]
+where
+    Outlives0: ('_2: '_1),
+{
+    let _0: Result<(), Error>[{built_in impl Sized for ()}, {built_in impl Sized for Error}]; // return
+    let self: &'1 Sha; // arg #1
+    let f: &'5 mut Formatter<'6>; // arg #2
+    let _3: &'7 mut Formatter<'8>; // anonymous local
+    let _4: &'10 str; // anonymous local
+    let _5: &'11 str; // anonymous local
+    let _6: &'15 (dyn Debug + '16); // anonymous local
+    let _7: &'20 &'21 [u8; 4usize]; // anonymous local
+    let _8: &'22 &'23 [u8; 4usize]; // anonymous local
+    let _9: &'24 [u8; 4usize]; // anonymous local
+
+    storage_live(_0)
+    storage_live(_3)
+    _3 = &two-phase-mut (*f) with_metadata(copy f.metadata)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = &test_crate::{Sha}::fmt::{promoted_const} with_metadata(const 3usize)
+    _4 = &(*_5) with_metadata(copy _5.metadata)
+    storage_live(_6)
+    storage_live(_7)
+    storage_live(_8)
+    storage_live(_9)
+    _9 = &(*self)._0
+    _8 = &_9
+    _7 = &(*_8)
+    _6 = unsize_cast<&'28 (dyn Debug + '29), &{impl#19}::{vtable}<'35, [u8; 4usize]>>(move _7)
+    storage_dead(_7)
+    _0 = debug_tuple_field1_finish<'36, '40, '41, '42>(move _3, move _4, move _6)
+    ↳⚡ storage_dead(f)
+        storage_dead(self)
+        unwind_continue
+    storage_dead(_9)
+    storage_dead(_8)
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(f)
+    storage_dead(self)
+    return
+}
+
+#[inline(hint)]
+pub fn test_crate::{Sha}::hash<'_0, '_1, __H>(self: &'_0 Sha, state: &'_1 mut __H)
+where
+    TraitClause0: (__H: Sized),
+    TraitClause1: (__H: Hasher),
+    Outlives0: (__H: '_1),
+{
+    let _0: (); // return
+    let self: &'1 Sha; // arg #1
+    let state: &'3 mut __H; // arg #2
+    let _3: &'5 [u8; 4usize]; // anonymous local
+    let _4: &'6 [u8; 4usize]; // anonymous local
+    let _5: &'7 mut __H; // anonymous local
+
+    storage_live(_0)
+    _0 = ()
+    storage_live(_3)
+    storage_live(_4)
+    _4 = &(*self)._0
+    _3 = &(*_4)
+    storage_live(_5)
+    _5 = &two-phase-mut (*state)
+    _0 = core::array::{[T; N]}::hash<'10, '11, u8, __H, 4usize>[{built_in impl Sized for u8}, TraitClause0, TraitClause1](move _3, move _5)
+    ↳⚡ storage_dead(state)
+        storage_dead(self)
+        unwind_continue
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(state)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{Sha}::fmt
+pub fn fmt<'_0, '_1, '_2>(self: &'_0 Sha, f: &'_1 mut Formatter<'_2>) -> Result<(), Error>[{built_in impl Sized for ()}, {built_in impl Sized for Error}]
+where
+    Outlives0: ('_2: '_1),
+{
+    let _0: Result<(), Error>[{built_in impl Sized for ()}, {built_in impl Sized for Error}]; // return
+    let self: &'1 Sha; // arg #1
+    let f: &'5 mut Formatter<'6>; // arg #2
+    let _3: &'7 Sha; // anonymous local
+    let _4: &'8 mut Formatter<'9>; // anonymous local
+
+    storage_live(_0)
+    storage_live(_3)
+    _3 = &(*self)
+    storage_live(_4)
+    _4 = &two-phase-mut (*f) with_metadata(copy f.metadata)
+    _0 = fmt<'14, '15, '16>(move _3, move _4)
+    ↳⚡ storage_dead(f)
+        storage_dead(self)
+        unwind_continue
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(f)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{Sha}::random
+pub fn random() -> Sha
+{
+    let _0: Sha; // return
+    let _1: [u8; 4usize]; // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    _1 = repeat<u8, 4usize>[{built_in impl Sized for u8}, impl_Clone_for_u8](const 4u8)
+    ↳⚡ undefined_behavior
+    _0 = Sha { _0: move _1 }
+    storage_dead(_1)
+    return
 }
 
 // Full name: test_crate::{impl Digest for Sha}::SIZE

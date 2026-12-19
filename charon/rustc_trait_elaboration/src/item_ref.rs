@@ -251,7 +251,18 @@ impl<'tcx, Id: ItemId> PredicateSearcher<'tcx, Id> {
         }
 
         let trait_proofs = self.resolve_item_required_predicates(state, def_id.clone(), generics);
-        let needs_explicit_self_clause = def_id.takes_explicit_self_clause(state);
+        // The items of a removed trait lose their `Self: Trait` clause (see
+        // `ItemPredicates::filter_traits`).
+        let needs_explicit_self_clause = def_id.takes_explicit_self_clause(state)
+            && !def_id
+                .parent_of_assoc(state)
+                .and_then(|tr_def_id| tr_def_id.self_pred(state))
+                .is_some_and(|self_pred| {
+                    self.elab_ctx
+                        .bounds_options()
+                        .remove_traits
+                        .contains(&self_pred.def_id())
+                });
         let content = ItemRefContents {
             def_id,
             generic_args: generics,
