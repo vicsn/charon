@@ -33,6 +33,15 @@ pub trait Drop<Self>
     vtable: core::ops::drop::Drop::{vtable}
 }
 
+// Full name: core::pin::Pin::<&'_ mut Point>
+#[fundamental]
+#[lang_item(Pin)]
+pub opaque type Pin::<&'_ mut Point>
+
+// Full name: core::ops::drop::Drop::pin_drop::<Point>
+pub fn pin_drop::<Point><'_0>(_1: Pin::<&'_ mut Point>)
+= <opaque>
+
 // Full name: std::io::stdio::_print
 pub fn _print<'_0>(_1: Arguments::<'_>)
 = <opaque>
