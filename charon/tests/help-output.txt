@@ -87,6 +87,9 @@ Options:
       --exclude <EXCLUDE>
           Blacklist of items to not translate at all. Works just like `--include`, see the doc there
 
+      --models <LLBC>
+          LLBC files of models of dependencies. A model is a crate with the name, paths and signatures of the dependency it models, written in safe Rust and translated by Charon with `--translate-all-methods`. Its items replace the items of the dependency with the same name; their signatures must be equal
+
       --extract-opaque-bodies
           Usually we skip the bodies of foreign methods and structs with private fields. When this flag is on, we don't
 

@@ -175,18 +175,18 @@ impl<'tcx, Id: ItemId> ItemPredicates<'tcx, Id> {
             .map(|tref| tref.upcast(tcx));
         self.add_synthetic_predicates(def_id, extra_bounds);
     }
-    /// Remove the traits specified in `options`. We keep the explicit `Self: Trait` clause of the
-    /// methods and consts of a removed trait: these items are removed along with their trait, so
-    /// the clause only matters to their uses, and these must still require a proof of it.
+    /// Remove the traits specified in `options`, including the `Self: Trait` clause of the methods
+    /// and consts of a removed trait: these become free items, generic over `Self`. A use of such
+    /// an item still resolves its trait (`ItemRef::in_trait`), which fails unless the use names a
+    /// concrete implementation, since the clauses that could prove it are removed.
     fn filter_traits(&mut self, options: &BoundsOptions) {
         if !options.remove_traits.is_empty() {
             self.predicates.retain(|pred| {
-                matches!(pred.id, ItemPredicateId::TraitSelf)
-                    || pred.clause.as_trait_clause().is_none_or(|trait_predicate| {
-                        !options
-                            .remove_traits
-                            .contains(&trait_predicate.skip_binder().def_id())
-                    })
+                pred.clause.as_trait_clause().is_none_or(|trait_predicate| {
+                    !options
+                        .remove_traits
+                        .contains(&trait_predicate.skip_binder().def_id())
+                })
             });
         }
     }

@@ -1289,7 +1289,7 @@ pub fn translate<'tcx>(
         },
         hax::options::BoundsOptions {
             add_destruct_bounds: translate_options.add_destruct_bounds,
-            remove_traits: traits_to_remove,
+            remove_traits: traits_to_remove.clone(),
         },
     );
 
@@ -1329,6 +1329,7 @@ pub fn translate<'tcx>(
         cached_names: Default::default(),
         cached_item_metas: Default::default(),
         lt_mutability_computer: Default::default(),
+        hidden_traits: traits_to_remove,
     };
     ctx.register_target_info();
     ctx.reserve_unit_decl();

@@ -83,6 +83,13 @@ impl<'tcx> TranslateCtx<'tcx> {
             }
         };
         let opacity = self.opacity_for_name(&name);
+        // The methods and consts of a hidden trait are hidden with it by name, but a concrete use
+        // of the trait still calls them: they are free opaque items.
+        let opacity = if opacity.is_invisible() && self.is_hidden_trait_item(item_src.def_id()) {
+            ItemOpacity::Opaque
+        } else {
+            opacity
+        };
         if opacity.is_invisible() {
             // Don't even start translating the item. In particular don't call `hax_def` on it.
             return Ok(());
@@ -442,6 +449,17 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
             // }
             // ```
             hax::AssocItemContainer::InherentImplContainer { .. } => return Ok(None),
+            // The items of a hidden trait, and of its implementations, are free items: the trait
+            // declaration and implementations are not translated.
+            hax::AssocItemContainer::TraitImplContainer {
+                implemented_trait_ref: trait_ref,
+                ..
+            }
+            | hax::AssocItemContainer::TraitContainer { trait_ref, .. }
+                if self.t_ctx.is_hidden_trait(&trait_ref.def_id) =>
+            {
+                return Ok(None);
+            }
             // E.g.:
             // ```
             // impl Foo for Bar {

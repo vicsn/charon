@@ -147,6 +147,9 @@ pub struct TranslateCtx<'tcx> {
     pub cached_item_metas: HashMap<TransItemSource<'tcx>, ItemMeta>,
     /// Compute which lifetimes are used in a `&'a mut T`. This is a global fixpoint analysis.
     pub lt_mutability_computer: LifetimeMutabilityComputer,
+    /// The traits hidden with `--hide-traits` (and the marker traits): their declarations and
+    /// implementations are not translated, and their items are translated as free items.
+    pub hidden_traits: std::collections::HashSet<rustc_hir::def_id::DefId>,
 }
 
 /// Tracks whether a method is used (i.e. called or (non-opaquely) implemented).
@@ -222,6 +225,13 @@ where
 }
 
 impl<'tcx> TranslateCtx<'tcx> {
+    /// Whether `def_id` is a trait hidden with `--hide-traits`.
+    pub(crate) fn is_hidden_trait(&self, def_id: &hax::DefId) -> bool {
+        def_id
+            .as_real_def_id()
+            .is_some_and(|def_id| self.hidden_traits.contains(&def_id))
+    }
+
     /// Span an error and register the error.
     pub fn span_err(&self, span: Span, msg: &str, level: Level) -> Error {
         self.errors

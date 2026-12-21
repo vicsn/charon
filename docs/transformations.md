@@ -47,6 +47,14 @@ Using an item of a hidden trait through a removed clause (e.g. calling `x.fmt(f)
 `T: Display` hidden) is an error, so hiding a trait cannot silently drop a dependency of the
 translated code. Uses inside bodies that aren't translated (e.g. opaque functions) are not checked.
 
+Uses through a concrete implementation are translated: the items of a hidden trait and of its
+implementations become free items. A provided method or a default const of the trait (e.g.
+`Unauthorized {}.abi_encode()`) is an opaque function generic over `Self`, without the
+`Self: Trait` clause. An item of an implementation (e.g. `<Foo as Trait>::CONST` or an overriding
+method) is named after the implementing type, like an inherent item (`crate::{Foo}::CONST`), and is
+translated like any other item. This lets a crate call such methods on concrete types while the
+trait itself, e.g. one whose generic associated types a backend cannot translate, stays hidden.
+
 ## `--remove-associated-types`
 
 This option takes a pattern, and transforms the associated types of all the traits that match the

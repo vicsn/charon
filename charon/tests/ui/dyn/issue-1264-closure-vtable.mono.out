@@ -45,6 +45,15 @@ pub trait Drop<Self>
     vtable: core::ops::drop::Drop::{vtable}
 }
 
+// Full name: core::pin::Pin::<&'_ mut Droppable>
+#[fundamental]
+#[lang_item(Pin)]
+pub opaque type Pin::<&'_ mut Droppable>
+
+// Full name: core::ops::drop::Drop::pin_drop::<Droppable>
+pub fn pin_drop::<Droppable><'_0>(_1: Pin::<&'_ mut Droppable>)
+= <opaque>
+
 struct core::ops::function::FnOnce::{vtable} {
   size: usize,
   align: usize,
