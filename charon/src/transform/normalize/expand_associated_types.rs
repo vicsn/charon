@@ -1025,6 +1025,13 @@ impl<'a> ComputeItemModifications<'a> {
                 // This takes a `&mut self`, so we reborrow it shared below.
                 let _ = self.compute_trait_modifications(pred.id);
                 if let Some(trait_mods) = self.trait_modifications[pred.id].as_processed() {
+                    for (path, ty) in trait_mods.type_constraints.iter_self_paths() {
+                        if !matches!(ty.kind(), TyKind::TraitType(..)) {
+                            let path = path.on_tref(&clause_path);
+                            let ty = ty.substitute_with_tref(&tref);
+                            set.insert_path(&path, ty);
+                        }
+                    }
                     for path in trait_mods.required_extra_params() {
                         if let Some(ty) = path.on_real_tref(&self.ctx.translated, tref.clone()) {
                             // This will get normalized further by `lookup_type_replacement`.
@@ -1076,6 +1083,13 @@ impl UpdateItemBody<'_> {
     }
 
     fn lookup_type_replacement(&self, path: &AssocTypePath) -> Option<Ty> {
+        self.lookup_type_replacement_depth(path, 0)
+    }
+
+    fn lookup_type_replacement_depth(&self, path: &AssocTypePath, depth: usize) -> Option<Ty> {
+        if depth > 32 {
+            return None;
+        }
         let mut path = path.clone();
         let dbid = match &mut path.tref.base {
             BaseClause::Local(DeBruijnVar::Bound(dbid, _)) => {
@@ -1091,7 +1105,7 @@ impl UpdateItemBody<'_> {
             let path = TraitRefPath::self_ref(tref.trait_id()).with_assoc_type(*type_id);
             // Unnormalizable types may very well show up, e.g. when trait loopiness forces us to
             // create new assoc types.
-            if let Some(new_ty) = self.lookup_path_on_trait_ref(&path, tref) {
+            if let Some(new_ty) = self.lookup_path_on_trait_ref_depth(&path, tref, depth + 1) {
                 ty = new_ty;
             }
         }
@@ -1099,6 +1113,18 @@ impl UpdateItemBody<'_> {
     }
 
     fn lookup_path_on_trait_ref(&self, path: &AssocTypePath, tref: &TraitRef) -> Option<Ty> {
+        self.lookup_path_on_trait_ref_depth(path, tref, 0)
+    }
+
+    fn lookup_path_on_trait_ref_depth(
+        &self,
+        path: &AssocTypePath,
+        tref: &TraitRef,
+        depth: usize,
+    ) -> Option<Ty> {
+        if depth > 32 {
+            return None;
+        }
         assert!(path.tref.base.is_self_clause());
         match &tref.kind {
             TraitRefKind::TraitImpl(impl_ref) => {
@@ -1117,11 +1143,11 @@ impl UpdateItemBody<'_> {
             }
             TraitRefKind::Clause(..) | TraitRefKind::SelfId => {
                 let path = path.on_tref(&tref.to_path().unwrap());
-                self.lookup_type_replacement(&path)
+                self.lookup_type_replacement_depth(&path, depth + 1)
             }
             TraitRefKind::ParentClause(parent, clause_id, _) => {
                 let path = path.on_tref(&TraitRefPath::parent_clause(*clause_id, tref.trait_id()));
-                self.lookup_path_on_trait_ref(&path, parent)
+                self.lookup_path_on_trait_ref_depth(&path, parent, depth + 1)
             }
             TraitRefKind::ItemClause { .. } => None,
             TraitRefKind::BuiltinOrAuto {
@@ -1134,7 +1160,11 @@ impl UpdateItemBody<'_> {
                     .map(|assoc_ty| assoc_ty.value.clone()),
                 Some((parent_clause_id, sub_path)) => {
                     let parent_ref = &parent_trait_refs[parent_clause_id];
-                    self.lookup_path_on_trait_ref(&sub_path, &parent_ref.clone().erase())
+                    self.lookup_path_on_trait_ref_depth(
+                        &sub_path,
+                        &parent_ref.clone().erase(),
+                        depth + 1,
+                    )
                 }
             },
             TraitRefKind::Dyn => {
@@ -1543,6 +1573,82 @@ impl TransformPass for Transform {
         !(options.lift_associated_types.is_empty() && options.no_normalize)
     }
     fn transform_ctx(&self, ctx: &mut TransformCtx) {
+        // Drop GATs (associated types with generic parameters) that are never projected anywhere in
+        // the crate: they cannot be lifted under `--lift-associated-types`, and retaining unused
+        // ones only breaks traits whose callers don't project them.
+        if !ctx.options.lift_associated_types.is_empty() {
+            let mut used_gats: std::collections::HashSet<(TraitDeclId, AssocTypeId)> =
+                Default::default();
+            #[derive(Visitor)]
+            struct CollectUsedGats<'a>(&'a mut std::collections::HashSet<(TraitDeclId, AssocTypeId)>);
+            impl VisitAst for CollectUsedGats<'_> {
+                fn enter_ty_kind(&mut self, tk: &TyKind) {
+                    if let TyKind::TraitType(tref, type_id, args) = tk
+                        && !args.is_empty()
+                    {
+                        self.0.insert((tref.trait_id(), *type_id));
+                    }
+                }
+                fn enter_trait_ref_kind(&mut self, trk: &TraitRefKind) {
+                    if let TraitRefKind::ItemClause {
+                        trait_ref, type_id, ..
+                    } = trk
+                    {
+                        self.0.insert((trait_ref.trait_id(), *type_id));
+                    }
+                }
+            }
+            for item in ctx.translated.all_items() {
+                let mut collector = CollectUsedGats(&mut used_gats);
+                match item {
+                    ItemRef::TraitDecl(td) => {
+                        let _ = td.generics.drive(&mut collector);
+                        let _ = td.implied_clauses.drive(&mut collector);
+                        let _ = td.consts.drive(&mut collector);
+                        let _ = td.methods.drive(&mut collector);
+                    }
+                    ItemRef::TraitImpl(ti) => {
+                        let _ = ti.generics.drive(&mut collector);
+                        let _ = ti.impl_trait.drive(&mut collector);
+                        let _ = ti.implied_trait_refs.drive(&mut collector);
+                        let _ = ti.consts.drive(&mut collector);
+                        let _ = ti.methods.drive(&mut collector);
+                    }
+                    _ => {
+                        let _ = item.drive(&mut collector);
+                    }
+                }
+            }
+            for td in ctx.translated.trait_decls.iter_mut() {
+                let tid = td.def_id;
+                let to_remove: Vec<_> = td
+                    .types
+                    .iter_enumerated()
+                    .filter(|(type_id, assoc_ty)| {
+                        assoc_ty.binds_anything() && !used_gats.contains(&(tid, *type_id))
+                    })
+                    .map(|(type_id, _)| type_id)
+                    .collect();
+                for type_id in to_remove {
+                    td.types.remove(type_id);
+                }
+            }
+            for ti in ctx.translated.trait_impls.iter_mut() {
+                let tid = ti.impl_trait.id;
+                let to_remove: Vec<_> = ti
+                    .types
+                    .iter_enumerated()
+                    .filter(|(type_id, assoc_ty)| {
+                        assoc_ty.binds_anything() && !used_gats.contains(&(tid, *type_id))
+                    })
+                    .map(|(type_id, _)| type_id)
+                    .collect();
+                for type_id in to_remove {
+                    ti.types.remove(type_id);
+                }
+            }
+        }
+
         // Compute all the necessary type info to be able to replace and normalize associated
         // types.
         let item_modifications: HashMap<GenericsSource, ItemModifications> = {
