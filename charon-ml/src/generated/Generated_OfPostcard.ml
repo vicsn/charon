@@ -2167,6 +2167,9 @@ and cli_options_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
      let* hide_allocator = bool_of_postcard ctx st in
      let* no_doc_comments = bool_of_postcard ctx st in
      let* remove_unused_clauses = bool_of_postcard ctx st in
+     let* remove_unused_clauses_of =
+       list_of_postcard string_of_postcard ctx st
+     in
      let* remove_unused_self_clauses = bool_of_postcard ctx st in
      let* remove_adt_clauses = bool_of_postcard ctx st in
      let* desugar_drops = bool_of_postcard ctx st in
@@ -2236,6 +2239,7 @@ and cli_options_of_postcard (ctx : of_postcard_ctx) (st : postcard_state) :
           hide_allocator;
           no_doc_comments;
           remove_unused_clauses;
+          remove_unused_clauses_of;
           remove_unused_self_clauses;
           remove_adt_clauses;
           desugar_drops;

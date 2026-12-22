@@ -257,6 +257,7 @@ and cli_options = {
           [Vec], etc). *)
   no_doc_comments : bool;  (** Don't translate doc comments. *)
   remove_unused_clauses : bool;
+  remove_unused_clauses_of : string list;
       (** Remove trait clauses that aren't ultimately used anywhere. This is
           potentially incorrect as sometimes the mere presence of a trait clause
           is used to justify an operation, e.g. copying [Copy] data using

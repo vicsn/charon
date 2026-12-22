@@ -274,6 +274,11 @@ pub struct CliOpts {
     #[clap(long)]
     #[serde(default)]
     pub remove_unused_clauses: bool,
+    /// Like `--remove-unused-clauses`, but only for the items that match one of the given name
+    /// patterns, which use the same syntax as `--include`.
+    #[clap(long)]
+    #[serde(default)]
+    pub remove_unused_clauses_of: Vec<String>,
     /// Trait method default bodies take a `Self: Trait` clause as parameter, so that they can be
     /// reused by multiple trait impls. This however causes trait definitions to be mutually
     /// recursive with their default methods. This flag removes `Self` clauses that aren't used to
@@ -866,6 +871,8 @@ pub struct TranslateOptions {
     /// sometimes the mere presence of a trait clause is used to justify an operation, e.g. copying
     /// `Copy` data using `unsafe`.
     pub remove_unused_clauses: bool,
+    /// The items from which to remove the unused trait clauses, besides `remove_unused_clauses`.
+    pub remove_unused_clauses_of: Vec<NamePattern>,
     /// Remove unused `Self: Trait` clauses on method declarations.
     pub remove_unused_self_clauses: bool,
     /// Remove trait clauses attached to type declarations.
@@ -1097,6 +1104,11 @@ impl TranslateOptions {
             no_doc_comments: options.no_doc_comments,
             hide_traits,
             remove_unused_clauses: options.remove_unused_clauses,
+            remove_unused_clauses_of: options
+                .remove_unused_clauses_of
+                .iter()
+                .filter_map(|pat| parse_pattern(pat).ok())
+                .collect(),
             remove_unused_self_clauses: options.remove_unused_self_clauses,
             remove_adt_clauses: options.remove_adt_clauses,
             monomorphize_with_hax: options.monomorphize,

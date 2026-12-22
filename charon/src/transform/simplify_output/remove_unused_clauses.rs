@@ -146,7 +146,9 @@ impl VisitAstMut for RemoveClausesVisitor<'_> {
 pub struct Transform;
 impl TransformPass for Transform {
     fn should_run(&self, options: &crate::options::TranslateOptions) -> bool {
-        options.remove_unused_clauses || options.remove_unused_self_clauses
+        options.remove_unused_clauses
+            || options.remove_unused_self_clauses
+            || !options.remove_unused_clauses_of.is_empty()
     }
 
     fn transform_ctx(&self, ctx: &mut TransformCtx) {
@@ -157,10 +159,17 @@ impl TransformPass for Transform {
                 let item_id = item.id();
                 let is_opaque_fn = item.as_fun().is_some_and(|decl| !decl.body.has_contents());
 
+                let is_selected = ctx
+                    .options
+                    .remove_unused_clauses_of
+                    .iter()
+                    .any(|pat| pat.matches(&ctx.translated, &item.item_meta().name));
+
                 for clause in &item.generic_params().trait_clauses {
                     // For opaque bodies, we must assume they may be using any clause in scope.
                     let may_remove_clause = !is_opaque_fn
                         && (ctx.options.remove_unused_clauses
+                            || is_selected
                             || (ctx.options.remove_unused_self_clauses
                                 && clause.origin == PredicateOrigin::TraitSelf));
                     if !may_remove_clause {
