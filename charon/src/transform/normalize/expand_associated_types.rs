@@ -1580,7 +1580,9 @@ impl TransformPass for Transform {
             let mut used_gats: std::collections::HashSet<(TraitDeclId, AssocTypeId)> =
                 Default::default();
             #[derive(Visitor)]
-            struct CollectUsedGats<'a>(&'a mut std::collections::HashSet<(TraitDeclId, AssocTypeId)>);
+            struct CollectUsedGats<'a>(
+                &'a mut std::collections::HashSet<(TraitDeclId, AssocTypeId)>,
+            );
             impl VisitAst for CollectUsedGats<'_> {
                 fn enter_ty_kind(&mut self, tk: &TyKind) {
                     if let TyKind::TraitType(tref, type_id, args) = tk

@@ -22,6 +22,10 @@ pub const CHARON_ARGS: &str = "CHARON_ARGS";
 /// charon-driver from cargo-charon.
 pub const CHARON_MODELS: &str = "CHARON_MODELS";
 
+/// The name of the environment variable that holds the serialized `--inline-mut-closures`,
+/// `--inline`, `--inline-mut` and `--dissolve-traits` options when calling charon-driver from cargo-charon.
+pub const CHARON_INLINE: &str = "CHARON_INLINE";
+
 /// The name of an environment variable we use to control `cargo`'s caching, so that cargo reruns
 /// `charon-driver` on exactly the selected crates and keeps every other crate cached.
 pub fn selected_crate_var(crate_name: &str) -> String {
@@ -167,6 +171,42 @@ pub struct CliOpts {
     #[clap(long)]
     #[serde(default)]
     pub exclude: Vec<String>,
+    /// Inline the calls that instantiate a type parameter with a type that holds a mutable borrow,
+    /// in particular a closure which captures one, and the calls to these closures. This needs the
+    /// bodies of the called functions (see `--include`).
+    // Passed to `charon-driver` in `CHARON_INLINE`, like `models`.
+    #[clap(long)]
+    #[serde(skip)]
+    pub inline_mut_closures: bool,
+    /// With `--inline-mut-closures`, keep the closures that the function which defines them only
+    /// calls: this instantiates no function with the closure.
+    #[clap(long)]
+    #[serde(skip)]
+    pub keep_called_closures: bool,
+    /// Translate the macros of the `tracing` crate as if its feature `max_level_off` was on: they
+    /// do nothing, and do not evaluate their fields.
+    #[clap(long)]
+    #[serde(skip)]
+    pub tracing_off: bool,
+    /// Functions whose bodies `--inline-mut-closures` may use. Unlike with `--include`, they are
+    /// opaque in the output: only the calls that hold a mutable borrow see the bodies. Works like
+    /// `--include`, see the doc there.
+    #[clap(long)]
+    #[serde(skip)]
+    pub inline_mut: Vec<String>,
+    /// Functions to inline at each of their calls; this also includes their bodies. A provided
+    /// method of a trait stands for the method of every implementation: this assumes that the
+    /// implementations that override it behave the same. Works like `--include`, see the doc there.
+    #[clap(long)]
+    #[serde(skip)]
+    pub inline: Vec<String>,
+    /// Traits to dissolve: the methods of their impls become plain functions, and the traits and
+    /// the impls are removed. This helps with traits that refer to each other through associated
+    /// types. It is an error if a function that is generic over such a trait remains. Works like
+    /// `--include`, see the doc there.
+    #[clap(long)]
+    #[serde(skip)]
+    pub dissolve_traits: Vec<String>,
     /// LLBC files of models of dependencies. A model is a crate with the name, paths and
     /// signatures of the dependency it models, written in safe Rust and translated by Charon with
     /// `--translate-all-methods`. Its items replace the items of the dependency with the same
@@ -800,6 +840,18 @@ pub struct TranslateOptions {
     /// If `Some(_)`, run the partial mutability monomorphization pass. The contained enum
     /// indicates whether to partially monomorphize types.
     pub monomorphize_mut: Option<MonomorphizeMut>,
+    /// Inline the calls that pass a closure which captures a mutable borrow.
+    pub inline_mut_closures: bool,
+    /// Keep the closures that the function which defines them only calls.
+    pub keep_called_closures: bool,
+    /// Translate the macros of `tracing` as if all its levels were disabled at compile time.
+    pub tracing_off: bool,
+    /// Functions to inline at each of their calls.
+    pub inline: Vec<NamePattern>,
+    /// Functions whose bodies are only available for inlining.
+    pub inline_mut: Vec<NamePattern>,
+    /// Traits whose impls become plain functions.
+    pub dissolve_traits: Vec<NamePattern>,
     /// Whether to hide various marker traits such as `*Sized` and `Destruct` anywhere they show
     /// up.
     pub hide_marker_traits: bool,
@@ -968,6 +1020,9 @@ impl TranslateOptions {
             for pat in options.include.iter() {
                 opacities.push((pat.to_string(), Transparent));
             }
+            for pat in options.inline.iter().chain(&options.inline_mut) {
+                opacities.push((pat.to_string(), Transparent));
+            }
             for pat in options.opaque.iter() {
                 opacities.push((pat.to_string(), Opaque));
             }
@@ -1008,8 +1063,32 @@ impl TranslateOptions {
             .filter_map(|s| parse_pattern(s).ok())
             .collect();
 
+        let inline = options
+            .inline
+            .iter()
+            .filter_map(|s| parse_pattern(s).ok())
+            .collect();
+
+        let inline_mut = options
+            .inline_mut
+            .iter()
+            .filter_map(|s| parse_pattern(s).ok())
+            .collect();
+
+        let dissolve_traits = options
+            .dissolve_traits
+            .iter()
+            .filter_map(|s| parse_pattern(s).ok())
+            .collect();
+
         TranslateOptions {
             start_from,
+            dissolve_traits,
+            inline_mut,
+            inline_mut_closures: options.inline_mut_closures,
+            keep_called_closures: options.keep_called_closures,
+            tracing_off: options.tracing_off,
+            inline,
             models: options.models.clone(),
             mir_level,
             monomorphize_mut: options.monomorphize_mut,

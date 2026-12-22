@@ -16,6 +16,9 @@ use crate::transform::TransformCtx;
 use crate::transform::ctx::{BodyTransformCtx, UllbcPass, UllbcStatementTransformCtx};
 use crate::ullbc_ast::*;
 
+/// The largest `[const { .. }; N]` that we write as an array of `N` elements.
+const MAX_UNROLLED_REPEAT: u128 = 64;
+
 /// Add a global holding `value`, named like the promoted constants of the current item, and return its place.
 /// `ptr_metadata` is the metadata of pointers to the global.
 fn new_promoted_global(
@@ -248,6 +251,25 @@ fn transform_constant_expr(
             let len = ConstantExpr::mk_usize(fields.len() as u128);
             Rvalue::Aggregate(
                 AggregateKind::Array(ty.clone(), len, ty_is_sized.clone()),
+                fields,
+            )
+        }
+        // An array of cells, as in `[const { OnceLock::new() }; N]`: every element is a value of its
+        // own, that the constant builds.
+        ConstantExprKind::Repeat { value, count, .. }
+            if let ConstantExprKind::Global(global_ref) = value.kind()
+                && let Some(decl) = ctx.ctx.translated.global_decls.get(global_ref.id)
+                && matches!(decl.global_kind, GlobalKind::AnonConst)
+                && let ConstantExprKind::Integer(len) = count.kind()
+                && let len = len.to_bits()
+                && len <= MAX_UNROLLED_REPEAT
+                && let TyKind::Array(ty, _, ty_is_sized) = val.ty().kind() =>
+        {
+            let fields = (0..len)
+                .map(|_| transform_constant_expr(ctx, value.clone()))
+                .collect_vec();
+            Rvalue::Aggregate(
+                AggregateKind::Array(ty.clone(), count.clone(), ty_is_sized.clone()),
                 fields,
             )
         }

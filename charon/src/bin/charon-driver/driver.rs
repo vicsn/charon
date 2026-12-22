@@ -215,6 +215,16 @@ pub fn run_rustc_driver() -> Result<Option<(TransformCtx, CliOpts)>, CharonFailu
     if let Ok(models) = env::var(options::CHARON_MODELS) {
         options.models = serde_json::from_str(&models).unwrap();
     }
+    if let Ok(inline) = env::var(options::CHARON_INLINE) {
+        (
+            options.inline_mut_closures,
+            options.keep_called_closures,
+            options.tracing_off,
+            options.inline,
+            options.inline_mut,
+            options.dissolve_traits,
+        ) = serde_json::from_str(&inline).unwrap();
+    }
 
     if options.sysroot.as_deref() == Some("default") {
         // Do nothing

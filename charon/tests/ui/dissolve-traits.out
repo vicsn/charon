@@ -1,0 +1,81 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+// Full name: test_crate::High
+struct High {
+  _0: u32,
+}
+
+// Full name: test_crate::{High}::count
+fn count<'_0>(self: &'_0 High) -> u32
+{
+    let _0: u32; // return
+    let self: &'1 High; // arg #1
+
+    storage_live(_0)
+    _0 = copy (*self)._0
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{High}::twice
+fn {impl#6}::twice<'_0>(self: &'_0 High) -> u32
+{
+    let _0: u32; // return
+    let self: &'1 High; // arg #1
+    let _2: u32; // anonymous local
+    let _3: &'2 High; // anonymous local
+    let _4: u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(_4)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = &(*self)
+    _2 = count<'3>(move _3)
+    ↳⚡ storage_dead(_4)
+        storage_dead(self)
+        unwind_continue
+    storage_dead(_3)
+    _4 = const 2u32 panic.* copy _2
+    _0 = move _4
+    storage_dead(_2)
+    storage_dead(_4)
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{High}::COUNT
+fn COUNT() -> u32
+{
+    let _0: u32; // return
+
+    storage_live(_0)
+    _0 = const 3u32
+    return
+}
+
+// Full name: test_crate::{impl#6}::COUNT
+const COUNT: u32 = COUNT()
+
+// Full name: test_crate::run
+fn run<'_0>(high: &'_0 High) -> u32
+{
+    let _0: u32; // return
+    let high: &'1 High; // arg #1
+    let _2: &'2 High; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    _2 = &(*high)
+    _0 = {impl#6}::twice<'4>(move _2)
+    ↳⚡ storage_dead(high)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(high)
+    return
+}
+
+
+

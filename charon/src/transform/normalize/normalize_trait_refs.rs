@@ -63,6 +63,19 @@ impl VisitAstMut for NormalizeTraitRefs<'_> {
     }
 }
 
+/// An early round for the default methods copied by `--dissolve-traits`: once their `Self` is
+/// known, so are the impls behind its associated types.
+pub struct EarlyTransform;
+impl TransformPass for EarlyTransform {
+    fn should_run(&self, options: &crate::options::TranslateOptions) -> bool {
+        !options.dissolve_traits.is_empty()
+    }
+
+    fn transform_ctx(&self, ctx: &mut TransformCtx) {
+        Transform.transform_ctx(ctx);
+    }
+}
+
 pub struct Transform;
 impl TransformPass for Transform {
     fn should_run(&self, options: &crate::options::TranslateOptions) -> bool {

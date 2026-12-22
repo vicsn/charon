@@ -1,7 +1,9 @@
 //! `--duplicate-defaulted-methods`: copy trait default methods into impls that use them.
 use crate::ast::*;
 use crate::options::TranslateOptions;
-use crate::transform::{TransformCtx, ctx::TransformPass};
+use crate::transform::{
+    TransformCtx, ctx::TransformPass, simplify_output::dissolve_traits::is_dissolved,
+};
 
 pub struct Transform;
 
@@ -86,7 +88,7 @@ impl Transform {
 
 impl TransformPass for Transform {
     fn should_run(&self, options: &TranslateOptions) -> bool {
-        options.duplicate_defaulted_methods
+        options.duplicate_defaulted_methods || !options.dissolve_traits.is_empty()
     }
 
     fn transform_ctx(&self, ctx: &mut TransformCtx) {
@@ -94,6 +96,11 @@ impl TransformPass for Transform {
             TraitImplId,
             Vec<(TraitMethodId, FunDecl, Binder<GenericArgs>)>,
         > = ctx.translated.trait_impls.map_ref(|trait_impl| {
+            if !ctx.options.duplicate_defaulted_methods
+                && !is_dissolved(ctx, trait_impl.impl_trait.id)
+            {
+                return vec![];
+            }
             trait_impl
                 .methods
                 .iter_indexed()

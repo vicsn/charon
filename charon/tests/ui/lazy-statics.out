@@ -1,0 +1,321 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::ops::index::Index
+#[lang_item(Index)]
+pub trait Index<Self, Idx>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Idx: MetaSized)
+    proof ImpliedClause2: (Self::Output: MetaSized)
+    type Output
+    #[track_caller]
+    fn index<'_0_1>;
+    vtable: core::ops::index::Index::{vtable}<Idx, Self::Output>
+}
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::array::{impl Index<I> for [T; N]}::index
+pub fn impl_Index_for_array::index<'_0, T, I, const N : usize>(_1: &'_0 [T; N], _2: I) -> &'_0 TraitClause2::Output
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (I: Sized),
+    TraitClause2: ([T]: Index<I>),
+    Outlives0: (T: '_0),
+    Outlives1: (TraitClause2::Output: '_0),
+    Outlives2: (I: '_0),
+= <opaque>
+
+// Full name: core::marker::Tuple
+#[fundamental]
+#[lang_item(Tuple)]
+pub trait Tuple<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Args: Sized)
+    proof ImpliedClause2: (Args: Tuple)
+    proof ImpliedClause3: (Self::Output: Sized)
+    type Output
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self::Output>
+}
+
+// Full name: core::option::Option
+#[lang_item(Option)]
+#[diagnostic_item("Option")]
+pub enum Option<T>
+where
+    TraitClause0: (T: Sized),
+{
+  None,
+  Some { _0: T },
+}
+
+// Full name: core::slice::index::SliceIndex
+#[diagnostic_item("SliceIndex")]
+pub unsafe trait SliceIndex<Self, T>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (T: MetaSized)
+    proof ImpliedClause2: (Self::Output: MetaSized)
+    type Output
+    fn get<'_0_1>;
+    fn get_mut<'_0_1>;
+    fn get_unchecked;
+    fn get_unchecked_mut;
+    #[track_caller]
+    fn index<'_0_1>;
+    #[track_caller]
+    fn index_mut<'_0_1>;
+    vtable: core::slice::index::SliceIndex::{vtable}<T, Self::Output>
+}
+
+// Full name: core::slice::index::{impl Index<I> for [T]}::index
+pub fn impl_Index_for_slice::index<'_0, T, I>(_1: &'_0 [T], _2: I) -> &'_0 TraitClause2::Output
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (I: Sized),
+    TraitClause2: (I: SliceIndex<[T]>),
+    Outlives0: (T: '_0),
+    Outlives1: (TraitClause2::Output: '_0),
+    Outlives2: (I: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl Index<I> for [T]}
+impl<T, I> "impl_Index_for_slice" Index<I> for [T]
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (I: Sized),
+    TraitClause2: (I: SliceIndex<[T]>),
+{
+    proof ImpliedClause0: ([T]: MetaSized) = {built_in impl MetaSized for [T]}
+    proof ImpliedClause1: (I: MetaSized) = TraitClause1::ImpliedClause0
+    proof ImpliedClause2: (TraitClause2::Output: MetaSized) = TraitClause2::ImpliedClause2
+    type Output = TraitClause2::Output
+    fn index<'_0_1> = impl_Index_for_slice::index<'_0_1, T, I>[TraitClause0, TraitClause1, TraitClause2]
+    vtable: lazy
+}
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}::index_mut
+pub fn impl_SliceIndex_slice_for_usize::index_mut<'_0, T>(_1: usize, _2: &'_0 mut [T]) -> &'_0 mut T
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}::index
+pub fn impl_SliceIndex_slice_for_usize::index<'_0, T>(_1: usize, _2: &'_0 [T]) -> &'_0 T
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}::get_unchecked_mut
+#[track_caller]
+pub unsafe fn impl_SliceIndex_slice_for_usize::get_unchecked_mut<T>(_1: usize, _2: *mut [T]) -> *mut T
+where
+    TraitClause0: (T: Sized),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}::get_unchecked
+#[track_caller]
+pub unsafe fn impl_SliceIndex_slice_for_usize::get_unchecked<T>(_1: usize, _2: *const [T]) -> *const T
+where
+    TraitClause0: (T: Sized),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}::get_mut
+pub fn impl_SliceIndex_slice_for_usize::get_mut<'_0, T>(_1: usize, _2: &'_0 mut [T]) -> Option<&'_0 mut T>[{built_in impl Sized for &'_0 mut T}]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}::get
+pub fn impl_SliceIndex_slice_for_usize::get<'_0, T>(_1: usize, _2: &'_0 [T]) -> Option<&'_0 T>[{built_in impl Sized for &'_0 T}]
+where
+    TraitClause0: (T: Sized),
+    Outlives0: (T: '_0),
+= <opaque>
+
+// Full name: core::slice::index::{impl SliceIndex<[T]> for usize}
+unsafe impl<T> "impl_SliceIndex_slice_for_usize" SliceIndex<[T]> for usize
+where
+    TraitClause0: (T: Sized),
+{
+    proof ImpliedClause0: (usize: MetaSized) = {built_in impl MetaSized for usize}
+    proof ImpliedClause1: ([T]: MetaSized) = {built_in impl MetaSized for [T]}
+    proof ImpliedClause2: (T: MetaSized) = TraitClause0::ImpliedClause0
+    type Output = T
+    fn get<'_0_1> = impl_SliceIndex_slice_for_usize::get<'_0_1, T>[TraitClause0]
+    fn get_mut<'_0_1> = impl_SliceIndex_slice_for_usize::get_mut<'_0_1, T>[TraitClause0]
+    fn get_unchecked = impl_SliceIndex_slice_for_usize::get_unchecked<T>[TraitClause0]
+    fn get_unchecked_mut = impl_SliceIndex_slice_for_usize::get_unchecked_mut<T>[TraitClause0]
+    fn index<'_0_1> = impl_SliceIndex_slice_for_usize::index<'_0_1, T>[TraitClause0]
+    fn index_mut<'_0_1> = impl_SliceIndex_slice_for_usize::index_mut<'_0_1, T>[TraitClause0]
+    vtable: lazy
+}
+
+// Full name: std::sync::once_lock::OnceLock
+pub opaque type OnceLock<T>
+where
+    TraitClause0: (T: Sized),
+
+struct () {}
+
+// Full name: std::sync::once_lock::{OnceLock<T>[TraitClause0]}::get_or_init
+pub fn get_or_init<'_0, T, F>(_1: &'_0 OnceLock<T>[TraitClause0], _2: F) -> &'_0 T
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (F: Sized),
+    TraitClause2: (F: FnOnce<()>),
+    Outlives0: (T: '_0),
+    TypeConstraint0: TraitClause2::Output = T,
+= <opaque>
+
+// Full name: test_crate::init
+fn init() -> u32
+{
+    let _0: u32; // return
+
+    storage_live(_0)
+    _0 = const 42u32
+    return
+}
+
+// Full name: test_crate::{impl FnOnce<()> for init}::call_once
+extern "rust-call" fn {impl FnOnce<()> for init}::call_once(state: init, args: ()) -> u32
+{
+    let _0: u32; // return
+    let state: init; // arg #1
+    let args: (); // arg #2
+
+    storage_live(_0)
+    _0 = init()
+    ↳⚡ storage_dead(args)
+        storage_dead(state)
+        unwind_continue
+    storage_dead(args)
+    storage_dead(state)
+    return
+}
+
+// Full name: test_crate::{impl FnOnce<()> for init}
+impl FnOnce<()> for init {
+    proof ImpliedClause0: (init: MetaSized) = {built_in impl MetaSized for init}
+    proof ImpliedClause1: ((): Sized) = {built_in impl Sized for ()}
+    proof ImpliedClause2: ((): Tuple) = {built_in impl Tuple for ()}
+    proof ImpliedClause3: (u32: Sized) = {built_in impl Sized for u32}
+    type Output = u32
+    fn call_once = {impl FnOnce<()> for init}::call_once
+    vtable: lazy
+}
+
+// Full name: test_crate::lazy::VALUE
+fn VALUE() -> u32
+{
+    let _0: u32; // return
+
+    storage_live(_0)
+    _0 = init()
+    ↳⚡ unwind_continue
+    return
+}
+
+// Full name: test_crate::lazy::VALUE
+static VALUE: u32 = VALUE()
+
+// Full name: test_crate::lazy
+fn lazy() -> &'static u32
+{
+    let _0: &'1 u32; // return
+    let _1: &'2 u32; // anonymous local
+    let _2: &'4 u32; // anonymous local
+    let _3: &'5 u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(_1)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = &VALUE
+    _2 = &(*_3)
+    _1 = move _2
+    _0 = &(*_1)
+    storage_dead(_2)
+    storage_dead(_3)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::once::VALUES
+fn VALUES() -> [OnceLock<u32>[{built_in impl Sized for u32}]; 2usize]
+{
+    let _0: [OnceLock<u32>[{built_in impl Sized for u32}]; 2usize]; // return
+
+    storage_live(_0)
+    _0 = [copy {const}, copy {const}]
+    return
+}
+
+// Full name: test_crate::once::VALUES
+static VALUES: [OnceLock<u32>[{built_in impl Sized for u32}]; 2usize] = VALUES()
+
+// Full name: test_crate::once
+fn once(i: usize) -> &'static u32
+{
+    let _0: &'1 u32; // return
+    let i: usize; // arg #1
+    let _2: &'2 u32; // anonymous local
+    let _3: &'4 OnceLock<u32>[{built_in impl Sized for u32}]; // anonymous local
+    let _4: usize; // anonymous local
+    let _5: &'_ [OnceLock<u32>[{built_in impl Sized for u32}]; 2usize]; // anonymous local
+    let _6: &'_ OnceLock<u32>[{built_in impl Sized for u32}]; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = copy i
+    fake_read(VALUES)
+    storage_live(_5)
+    _5 = &VALUES
+    storage_live(_6)
+    _6 = impl_Index_for_array::index<'_, OnceLock<u32>[{built_in impl Sized for u32}], usize, 2usize>[{built_in impl Sized for OnceLock<u32>[{built_in impl Sized for u32}]}, {built_in impl Sized for usize}, impl_Index_for_slice<OnceLock<u32>[{built_in impl Sized for u32}], usize>[{built_in impl Sized for OnceLock<u32>[{built_in impl Sized for u32}]}, {built_in impl Sized for usize}, impl_SliceIndex_slice_for_usize<OnceLock<u32>[{built_in impl Sized for u32}]>[{built_in impl Sized for OnceLock<u32>[{built_in impl Sized for u32}]}]]](move _5, copy _4)
+    ↳⚡ undefined_behavior
+    _3 = &(*_6)
+    _2 = get_or_init<'9, u32, init>[{built_in impl Sized for u32}, {built_in impl Sized for init}, {impl FnOnce<()> for init}](move _3, const init)
+    ↳⚡ storage_dead(i)
+        unwind_continue
+    _0 = &(*_2)
+    storage_dead(_3)
+    storage_dead(_4)
+    storage_dead(_2)
+    storage_dead(i)
+    storage_dead(_6)
+    storage_dead(_5)
+    return
+}
+
+
+

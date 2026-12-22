@@ -87,6 +87,27 @@ Options:
       --exclude <EXCLUDE>
           Blacklist of items to not translate at all. Works just like `--include`, see the doc there
 
+      --inline-mut-closures
+          Inline the calls that instantiate a type parameter with a type that holds a mutable borrow, in particular a closure which captures one, and the calls to these closures. This needs the bodies of the called functions (see `--include`)
+
+      --keep-called-closures
+          With `--inline-mut-closures`, keep the closures that the function which defines them only calls: this instantiates no function with the closure
+
+      --tracing-off
+          Translate the macros of the `tracing` crate as if its feature `max_level_off` was on: they do nothing, and do not evaluate their fields
+
+      --inline-mut <INLINE_MUT>
+          Functions whose bodies `--inline-mut-closures` may use. Unlike with `--include`, they are opaque in the output: only the calls that hold a mutable borrow see the bodies. Works like `--include`, see the doc there
+
+      --inline <INLINE>
+          Functions to inline at each of their calls; this also includes their bodies. A provided method of a trait stands for the method of every implementation: this assumes that the implementations that override it behave the same. Works like `--include`, see the doc there
+
+      --dissolve-traits <DISSOLVE_TRAITS>
+          Traits to dissolve: the methods of their impls become plain functions, and the traits and the impls are removed. This helps with traits that refer to each other through associated types. It is an error if a function that is generic over such a trait remains. Works like `--include`, see the doc there
+
+      --models <LLBC>
+          LLBC files of models of dependencies. A model is a crate with the name, paths and signatures of the dependency it models, written in safe Rust and translated by Charon with `--translate-all-methods`. Its items replace the items of the dependency with the same name; their signatures must be equal
+
       --extract-opaque-bodies
           Usually we skip the bodies of foreign methods and structs with private fields. When this flag is on, we don't
 

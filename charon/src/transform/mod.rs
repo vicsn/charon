@@ -28,6 +28,8 @@ pub mod add_missing_info {
 pub mod normalize {
     pub mod desugar_drops;
     pub mod expand_associated_types;
+    pub mod inline_mut_closures;
+    pub mod lower_lazy_statics;
     pub mod normalize_trait_refs;
     pub mod partial_monomorphization;
     pub mod skip_trait_refs_when_known;
@@ -48,12 +50,14 @@ pub mod resugar {
     pub mod reconstruct_static_accesses;
     pub mod reconstruct_vec_boxes;
     pub mod resugar_drops;
+    pub mod split_array_borrows;
 }
 
 /// Passes that make the output simpler/easier to consume.
 pub mod simplify_output {
     pub mod anon_const_to_call;
     pub mod builtins_to_function_calls;
+    pub mod dissolve_traits;
     pub mod duplicate_defaulted_methods;
     pub mod filter_trivial_drops;
     pub mod hide_allocator_param;
@@ -75,6 +79,7 @@ pub mod control_flow {
     pub mod duplicate_return;
     pub mod merge_goto_chains;
     pub mod prettify_cfg;
+    pub mod thread_known_variants;
     pub mod ullbc_to_llbc;
 }
 
@@ -122,6 +127,12 @@ pub fn run_transformation_passes(options: &CliOpts, ctx: &mut TransformCtx) {
         global(&add_missing_info::add_missing_alias_clauses::Transform),
         // Make explicit the outlives predicates implied by item signatures.
         global(&add_missing_info::add_implied_outlives::Transform),
+        // Resolve the impls behind the associated types of the traits to dissolve.
+        global(&normalize::normalize_trait_refs::EarlyTransform),
+        // Replace the lazily initialized statics by their values.
+        global(&normalize::lower_lazy_statics::Transform),
+        // Inline the calls that pass closures which capture a mutable borrow.
+        global(&normalize::inline_mut_closures::Transform),
     ]);
 
     // Body cleanup passes on the ullbc.
@@ -227,6 +238,8 @@ pub fn run_transformation_passes(options: &CliOpts, ctx: &mut TransformCtx) {
         let pass = Pass::FusedStructuredBody(Box::new([
             // Cleanup the cfg.
             CowBox::Borrowed(&control_flow::prettify_cfg::Transform),
+            // Split the arrays of which several elements are mutably borrowed.
+            resugar::split_array_borrows::Transform::new(ctx),
             // Replace some operations and array/slice indexing with standard library function
             // calls.
             simplify_output::builtins_to_function_calls::Transform::new(ctx),
@@ -259,6 +272,8 @@ pub fn run_transformation_passes(options: &CliOpts, ctx: &mut TransformCtx) {
         // Partially monomorphize items so that no item is ever instanciated with a mutable reference
         // or a type containing one.
         global(&normalize::partial_monomorphization::Transform),
+        // Remove the traits given by `--dissolve-traits`.
+        global(&simplify_output::dissolve_traits::Transform),
         // Provide expressions describing the language-guaranteed properties of each type layout.
         global(&add_missing_info::compute_layout_guarantees::Transform),
         // Reorder the graph of dependencies and compute the strictly connex components to:

@@ -89,24 +89,13 @@ impl UllbcPass for Transform {
     }
     fn transform_body(&self, _ctx: &mut TransformCtx, outer_body: &mut ullbc_ast::ExprBody) {
         for block_id in outer_body.body.indices() {
-            let Some(block) = outer_body.body.get_mut(block_id) else {
+            let Some(block) = outer_body.body.get(block_id) else {
                 continue;
             };
-            let TerminatorKind::Call {
-                call: Call { func, args, .. },
-                dest,
-                target,
-                on_unwind,
-            } = &mut block.terminator.kind
-            else {
+            let TerminatorKind::Call { call, .. } = &block.terminator.kind else {
                 continue;
             };
-            let target = *target;
-            let on_unwind = *on_unwind;
-            let kind = block.kind;
-            let dest_place = dest.clone();
-            let args = args.clone();
-            let FnOperand::Regular(fn_ptr) = &func else {
+            let FnOperand::Regular(fn_ptr) = &call.func else {
                 continue;
             };
             let FnPtrKind::Fun(fun_id) = fn_ptr.kind.as_ref() else {
@@ -115,102 +104,144 @@ impl UllbcPass for Transform {
             let Some(initializer) = self.to_inline.get(fun_id) else {
                 continue;
             };
-            let span = initializer.item_meta.span;
-            let Some(inner_body) = initializer.body.as_unstructured() else {
-                continue;
-            };
-
-            // We inline the required body by shifting its local ids and block ids
-            // and adding its blocks to the outer body. The inner body's return
-            // local becomes a normal local that we can read from. We redirect some
-            // gotos so that the inner body is executed before the current block.
-            let mut inner_body = {
-                let mut inner_body = inner_body.clone();
-                let inner_bound = inner_body.bound_body_regions;
-
-                // Shift all the body regions in the inner body BEFORE substitution,
-                // so that we only shift the inner body's own regions.
-                inner_body.dyn_visit_mut(|r: &mut Region| {
-                    if let Region::Body(v) = r {
-                        *v += outer_body.bound_body_regions;
-                    }
-                });
-                outer_body.bound_body_regions += inner_bound;
-
-                // Now substitute generics. This may inject outer-body Region::Body
-                // IDs, which is correct since they don't need shifting.
-                inner_body.substitute(&fn_ptr.generics)
-            };
-
-            let return_local = outer_body.locals.locals.next_idx();
-            inner_body.dyn_visit_in_body_mut(|l: &mut LocalId| {
-                *l += return_local;
-            });
-            outer_body
-                .locals
-                .locals
-                .extend(mem::take(&mut inner_body.locals.locals));
-
-            // The inner body assumes the arg places are live; allocate them, and initialize the
-            // args.
-            inner_body.body[0].statements.splice(
-                0..0,
-                args.into_iter()
-                    .enumerate()
-                    .flat_map(|(i, arg)| {
-                        let arg_local = return_local + i + 1;
-                        let arg_place = outer_body.locals.place_for_var(arg_local);
-                        [
-                            StatementKind::StorageLive(arg_local),
-                            StatementKind::Assign(arg_place, Rvalue::Use(arg, WithRetag::Yes)),
-                        ]
-                    })
-                    .map(|kind| Statement::new(span, kind)),
-            );
-
-            let mut final_block = BlockData::new_goto(span, target, kind);
-
-            // The inner body will write to `return_place`, but the outer body expects the value at
-            // `dest_place`.
-            let return_place = outer_body.locals.place_for_var(return_local);
-            final_block.statements.push(Statement::new(
-                span,
-                StatementKind::Assign(
-                    dest_place,
-                    Rvalue::Use(Operand::Move(return_place), WithRetag::Yes),
-                ),
-            ));
-            let final_block = outer_body.body.push(final_block);
-
-            // Shift all block ids in the inner body and point return/unwind to where they should.
-            let start_block = outer_body.body.next_idx();
-            inner_body.visit_block_ids_mut(|b: &mut BlockId| {
-                *b += start_block;
-            });
-            inner_body
-                .body
-                .dyn_visit_in_body_mut(|t: &mut Terminator| match t.kind {
-                    TerminatorKind::Return => {
-                        t.kind = TerminatorKind::Goto {
-                            target: final_block,
-                        };
-                    }
-                    TerminatorKind::UnwindResume => {
-                        t.kind = TerminatorKind::Goto { target: on_unwind };
-                    }
-                    _ => (),
-                });
-            if kind == UnwindKind::Cleanup {
-                for block in &mut inner_body.body {
-                    block.kind = block.kind.further_unwind_kind();
-                }
-            }
-            // At the end of the current block, start evaluating the inner body.
-            outer_body.body[block_id].terminator.kind = TerminatorKind::Goto {
-                target: start_block,
-            };
-            // Add the blocks for the inner body.
-            outer_body.body.extend(inner_body.body);
+            let generics = fn_ptr.generics.clone();
+            inline_call(outer_body, block_id, initializer, &generics, false);
         }
     }
+}
+
+/// Replace the call at the end of the block by the body of the called function `callee`,
+/// instantiated with `generics`. Returns `false` if `callee` has no body.
+///
+/// If `end_frame` is set, the locals of `callee` die after the inlined body, as when the call
+/// returns. This does not hold for the initializers of constants: they may return a reference to a
+/// local, which rustc promotes.
+pub(crate) fn inline_call(
+    outer_body: &mut ullbc_ast::ExprBody,
+    block_id: BlockId,
+    callee: &FunDecl,
+    generics: &GenericArgs,
+    end_frame: bool,
+) -> bool {
+    let block = &outer_body.body[block_id];
+    let TerminatorKind::Call {
+        call: Call { args, .. },
+        dest,
+        target,
+        on_unwind,
+    } = &block.terminator.kind
+    else {
+        return false;
+    };
+    let target = *target;
+    let on_unwind = *on_unwind;
+    let kind = block.kind;
+    let dest_place = dest.clone();
+    let args = args.clone();
+    let span = callee.item_meta.span;
+    let Some(inner_body) = callee.body.as_unstructured() else {
+        return false;
+    };
+
+    // We inline the required body by shifting its local ids and block ids
+    // and adding its blocks to the outer body. The inner body's return
+    // local becomes a normal local that we can read from. We redirect some
+    // gotos so that the inner body is executed before the current block.
+    let mut inner_body = {
+        let mut inner_body = inner_body.clone();
+        let inner_bound = inner_body.bound_body_regions;
+
+        // Shift all the body regions in the inner body BEFORE substitution,
+        // so that we only shift the inner body's own regions.
+        inner_body.dyn_visit_mut(|r: &mut Region| {
+            if let Region::Body(v) = r {
+                *v += outer_body.bound_body_regions;
+            }
+        });
+        outer_body.bound_body_regions += inner_bound;
+
+        // Now substitute generics. This may inject outer-body Region::Body
+        // IDs, which is correct since they don't need shifting.
+        inner_body.substitute(generics)
+    };
+
+    let return_local = outer_body.locals.locals.next_idx();
+    let inner_local_count = inner_body.locals.locals.len();
+    inner_body.dyn_visit_in_body_mut(|l: &mut LocalId| {
+        *l += return_local;
+    });
+    outer_body
+        .locals
+        .locals
+        .extend(mem::take(&mut inner_body.locals.locals));
+
+    // The inner body assumes the arg places are live; allocate them, and initialize the
+    // args.
+    inner_body.body[0].statements.splice(
+        0..0,
+        args.into_iter()
+            .enumerate()
+            .flat_map(|(i, arg)| {
+                let arg_local = return_local + i + 1;
+                let arg_place = outer_body.locals.place_for_var(arg_local);
+                [
+                    StatementKind::StorageLive(arg_local),
+                    StatementKind::Assign(arg_place, Rvalue::Use(arg, WithRetag::Yes)),
+                ]
+            })
+            .map(|kind| Statement::new(span, kind)),
+    );
+
+    let mut final_block = BlockData::new_goto(span, target, kind);
+
+    // The inner body will write to `return_place`, but the outer body expects the value at
+    // `dest_place`.
+    let return_place = outer_body.locals.place_for_var(return_local);
+    final_block.statements.push(Statement::new(
+        span,
+        StatementKind::Assign(
+            dest_place,
+            Rvalue::Use(Operand::Move(return_place), WithRetag::Yes),
+        ),
+    ));
+    if end_frame {
+        // A local that stayed live could carry a borrow into the next iteration of a loop around
+        // the call.
+        final_block.statements.extend(
+            (0..inner_local_count)
+                .map(|i| Statement::new(span, StatementKind::StorageDead(return_local + i))),
+        );
+    }
+    let final_block = outer_body.body.push(final_block);
+
+    // Shift all block ids in the inner body and point return/unwind to where they should.
+    let start_block = outer_body.body.next_idx();
+    inner_body.visit_block_ids_mut(|b: &mut BlockId| {
+        *b += start_block;
+    });
+    inner_body
+        .body
+        .dyn_visit_in_body_mut(|t: &mut Terminator| match t.kind {
+            TerminatorKind::Return => {
+                t.kind = TerminatorKind::Goto {
+                    target: final_block,
+                };
+            }
+            TerminatorKind::UnwindResume => {
+                t.kind = TerminatorKind::Goto { target: on_unwind };
+            }
+            _ => (),
+        });
+    if kind == UnwindKind::Cleanup {
+        for block in &mut inner_body.body {
+            block.kind = block.kind.further_unwind_kind();
+        }
+    }
+    // At the end of the current block, start evaluating the inner body.
+    outer_body.body[block_id].terminator.kind = TerminatorKind::Goto {
+        target: start_block,
+    };
+    // Add the blocks for the inner body.
+    outer_body.body.extend(inner_body.body);
+    true
 }

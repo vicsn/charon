@@ -68,6 +68,12 @@ impl<'tcx, S: UnderOwnerState<'tcx>> SInto<S, ConstantExpr<'tcx>> for ty::Const<
                     // separate `AnonConst` items. This is internal to rustc, so we prefer inlining
                     // their value.
                     && matches!(tcx.def_kind(def), rustc_hir::def::DefKind::AnonConst)
+                    // The value of a cell, as in `[const { OnceLock::new() }; N]`, is made of the
+                    // private fields of its type: we keep the constant and the code that builds it.
+                    && {
+                        let ty = tcx.type_of(def).instantiate(tcx, ucv.args);
+                        normalize(tcx, s.typing_env(), ty).is_freeze(tcx, s.typing_env())
+                    }
                     && let Some(val) = read_const(s, tcx.def_span(def), src, ReadMode::Structured)
                 {
                     val

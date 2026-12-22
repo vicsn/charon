@@ -1,0 +1,95 @@
+# Final LLBC before serialization:
+
+struct () {}
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: test_crate::sum::{closure}
+struct {closure}<'_0> {
+  _0: &'_0 mut u32,
+}
+
+// Full name: test_crate::sum::{impl FnMut<(u32,)> for {closure}<'_0>}::call_mut
+extern "rust-call" fn call_mut<'_0, '_1>(_1: &'_1 mut {closure}<'_0>, tupled_args: (u32,))
+where
+    Outlives0: ('_0: '_1),
+{
+    let _0: (); // return
+    let _1: &'5 mut {closure}<'_0>; // arg #1
+    let tupled_args: (u32,); // arg #2
+    let x: u32; // local
+    let _4: u32; // anonymous local
+    let _5: u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(x)
+    storage_live(_5)
+    _0 = ()
+    x = noretag move tupled_args._0
+    storage_live(_4)
+    _4 = copy x
+    _5 = copy (*(*_1)._0) panic.+ copy _4
+    (*(*_1)._0) = move _5
+    _0 = ()
+    storage_dead(_4)
+    storage_dead(_5)
+    storage_dead(x)
+    storage_dead(tupled_args)
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::sum
+fn sum() -> u32
+{
+    let _0: u32; // return
+    let sum: u32; // local
+    let add: {closure}<'4>; // local
+    let _3: &'5 mut u32; // anonymous local
+    let _4: (); // anonymous local
+    let _5: &'8 mut {closure}<'9>; // anonymous local
+    let _6: (u32,); // anonymous local
+    let _7: (); // anonymous local
+    let _8: &'10 mut {closure}<'11>; // anonymous local
+    let _9: (u32,); // anonymous local
+
+    storage_live(_0)
+    storage_live(sum)
+    sum = const 0u32
+    fake_read(sum)
+    storage_live(add)
+    storage_live(_3)
+    _3 = &mut sum
+    add = {closure} { _0: move _3 }
+    storage_dead(_3)
+    fake_read(add)
+    storage_live(_4)
+    storage_live(_5)
+    _5 = &mut add
+    storage_live(_6)
+    _6 = (const 1u32,)
+    _4 = call_mut<'20, '21>(move _5, move _6)
+    ↳⚡ unwind_continue
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_dead(_4)
+    storage_live(_7)
+    storage_live(_8)
+    _8 = &mut add
+    storage_live(_9)
+    _9 = (const 2u32,)
+    _7 = call_mut<'28, '29>(move _8, move _9)
+    ↳⚡ unwind_continue
+    storage_dead(_9)
+    storage_dead(_8)
+    storage_dead(_7)
+    _0 = copy sum
+    storage_dead(add)
+    storage_dead(sum)
+    return
+}
+
+
+

@@ -1,0 +1,220 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1>;
+    non-dyn-compatible
+}
+
+// Full name: core::marker::Tuple
+#[fundamental]
+#[lang_item(Tuple)]
+pub trait Tuple<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::ops::function::FnOnce
+#[fundamental]
+#[lang_item(FnOnce)]
+pub trait FnOnce<Self, Args>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Args: Sized)
+    proof ImpliedClause2: (Args: Tuple)
+    proof ImpliedClause3: (Self::Output: Sized)
+    type Output
+    fn call_once;
+    vtable: core::ops::function::FnOnce::{vtable}<Args, Self::Output>
+}
+
+// Full name: core::ops::function::FnMut
+#[fundamental]
+#[lang_item(FnMut)]
+pub trait FnMut<Self, Args>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: FnOnce<Args>)
+    proof ImpliedClause2: (Args: Sized)
+    proof ImpliedClause3: (Args: Tuple)
+    fn call_mut<'_0_1>;
+    vtable: core::ops::function::FnMut::{vtable}<Args, Self::ImpliedClause1::Output>
+}
+
+struct (_,)<A> {
+  _0: A,
+}
+
+// Full name: test_crate::apply
+fn apply<F>(f: F)
+where
+    TraitClause0: (F: Sized),
+    TraitClause1: (F: FnMut<(u32,)>),
+    TypeConstraint0: TraitClause1::ImpliedClause1::Output = (),
+{
+    let _0: (); // return
+    let f: F; // arg #1
+    let _2: (); // anonymous local
+    let _3: &'1 mut F; // anonymous local
+    let _4: (u32,); // anonymous local
+    let _5: (); // anonymous local
+    let _6: &'2 mut F; // anonymous local
+    let _7: (u32,); // anonymous local
+
+    storage_live(_0)
+    _0 = ()
+    storage_live(_2)
+    storage_live(_3)
+    _3 = &mut f
+    storage_live(_4)
+    _4 = (const 1u32,)
+    _2 = TraitClause1::call_mut<'3>(move _3, move _4)
+    ↳⚡ conditional_drop[{built_in impl Destruct for F}::drop_glue<'4>] f
+        ↳⚡ storage_dead(f)
+            unwind_terminate
+        storage_dead(f)
+        unwind_continue
+    storage_dead(_4)
+    storage_dead(_3)
+    storage_dead(_2)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = &mut f
+    storage_live(_7)
+    _7 = (const 2u32,)
+    _5 = TraitClause1::call_mut<'5>(move _6, move _7)
+    ↳⚡ conditional_drop[{built_in impl Destruct for F}::drop_glue<'4>] f
+        ↳⚡ storage_dead(f)
+            unwind_terminate
+        storage_dead(f)
+        unwind_continue
+    storage_dead(_7)
+    storage_dead(_6)
+    storage_dead(_5)
+    _0 = ()
+    conditional_drop[{built_in impl Destruct for F}::drop_glue<'6>] f
+    ↳⚡ storage_dead(f)
+        unwind_continue
+    storage_dead(f)
+    return
+}
+
+// Full name: test_crate::sum::{closure}
+struct {closure}<'_0> {
+  _0: &'_0 mut u32,
+}
+
+// Full name: test_crate::sum
+fn sum() -> u32
+{
+    let _0: u32; // return
+    let sum: u32; // local
+    let _2: {closure}<'4>; // anonymous local
+    let _3: &'5 mut u32; // anonymous local
+    let f: {closure}<'12>; // local
+    let _5: &'36 mut {closure}<'12>; // anonymous local
+    let _6: (u32,); // anonymous local
+    let _7: &'37 mut {closure}<'12>; // anonymous local
+    let _8: (u32,); // anonymous local
+    let _9: &'47 mut {closure}<'12>; // anonymous local
+    let tupled_args_10: (u32,); // local
+    let x_11: u32; // local
+    let _12: u32; // anonymous local
+    let _13: u32; // anonymous local
+    let _14: &'56 mut {closure}<'12>; // anonymous local
+    let tupled_args_15: (u32,); // local
+    let x_16: u32; // local
+    let _17: u32; // anonymous local
+    let _18: u32; // anonymous local
+
+    storage_live(_0)
+    storage_live(x_11)
+    storage_live(_13)
+    storage_live(x_16)
+    storage_live(_18)
+    storage_live(sum)
+    sum = const 0u32
+    fake_read(sum)
+    storage_live(_2)
+    storage_live(_3)
+    _3 = &mut sum
+    _2 = {closure} { _0: move _3 }
+    storage_dead(_3)
+    storage_live(f)
+    f = move _2
+    storage_live(_5)
+    _5 = &mut f
+    storage_live(_6)
+    _6 = (const 1u32,)
+    storage_live(_9)
+    _9 = move _5
+    storage_live(tupled_args_10)
+    tupled_args_10 = move _6
+    x_11 = noretag move tupled_args_10._0
+    storage_live(_12)
+    _12 = copy x_11
+    _13 = copy (*(*_9)._0) panic.+ copy _12
+    (*(*_9)._0) = move _13
+    storage_dead(_12)
+    storage_dead(_9)
+    storage_dead(tupled_args_10)
+    storage_dead(x_11)
+    storage_dead(_12)
+    storage_dead(_13)
+    storage_dead(_6)
+    storage_dead(_5)
+    storage_live(_7)
+    _7 = &mut f
+    storage_live(_8)
+    _8 = (const 2u32,)
+    storage_live(_14)
+    _14 = move _7
+    storage_live(tupled_args_15)
+    tupled_args_15 = move _8
+    x_16 = noretag move tupled_args_15._0
+    storage_live(_17)
+    _17 = copy x_16
+    _18 = copy (*(*_14)._0) panic.+ copy _17
+    (*(*_14)._0) = move _18
+    storage_dead(_17)
+    storage_dead(_14)
+    storage_dead(tupled_args_15)
+    storage_dead(x_16)
+    storage_dead(_17)
+    storage_dead(_18)
+    storage_dead(_8)
+    storage_dead(_7)
+    conditional_drop[{built_in impl Destruct for {closure}<'12>}::drop_glue<'41>] f
+    ↳⚡ unwind_continue
+    storage_dead(f)
+    storage_dead(_5)
+    storage_dead(_6)
+    storage_dead(_7)
+    storage_dead(_8)
+    storage_dead(_2)
+    _0 = copy sum
+    storage_dead(sum)
+    return
+}
+
+
+

@@ -34,7 +34,9 @@ use charon_lib::{
     export::{CrateData, multi_target},
     formatter::IntoFormatter,
     logger,
-    options::{CHARON_ARGS, CHARON_MODELS, CliOpts, SerializationFormat, selected_crate_var},
+    options::{
+        CHARON_ARGS, CHARON_INLINE, CHARON_MODELS, CliOpts, SerializationFormat, selected_crate_var,
+    },
     pretty::FmtWithCtx,
     utils::{arg_value, arg_values},
 };
@@ -244,6 +246,18 @@ fn translate_with_cargo(
         CHARON_MODELS,
         serde_json::to_string(&options.models).unwrap(),
     );
+    cmd.env(
+        CHARON_INLINE,
+        serde_json::to_string(&(
+            options.inline_mut_closures,
+            options.keep_called_closures,
+            options.tracing_off,
+            &options.inline,
+            &options.inline_mut,
+            &options.dissolve_traits,
+        ))
+        .unwrap(),
+    );
     // We control cargo caching as follows: `charon-driver` declares that if
     // `CHARON_SELECTED_CRATE_{crate_name}` changes, then cache should be invalidated and the
     // driver re-run. We then set it with a fresh value for all the crates that are targeted by the
@@ -326,6 +340,18 @@ fn translate_without_cargo(mut options: CliOpts) -> anyhow::Result<ExitStatus> {
     cmd.env(
         CHARON_MODELS,
         serde_json::to_string(&options.models).unwrap(),
+    );
+    cmd.env(
+        CHARON_INLINE,
+        serde_json::to_string(&(
+            options.inline_mut_closures,
+            options.keep_called_closures,
+            options.tracing_off,
+            &options.inline,
+            &options.inline_mut,
+            &options.dissolve_traits,
+        ))
+        .unwrap(),
     );
     Ok(cmd
         .spawn()
