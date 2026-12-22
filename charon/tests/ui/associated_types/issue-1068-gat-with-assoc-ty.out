@@ -1,9 +1,54 @@
-error: GATs cannot work with the `--lift-associated-types` option (implied by `--preset=aeneas`). Either stop using this option or `--exclude` this trait.
- --> tests/ui/associated_types/issue-1068-gat-with-assoc-ty.rs:7:1
-  |
-7 | / pub trait Bar {
-8 | |     type Item<T>: Foo;
-9 | | }
-  | |_^
+# Final LLBC before serialization:
 
-ERROR Charon failed to translate this code (1 errors)
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+// Full name: core::clone::Clone
+#[lang_item(Clone)]
+#[diagnostic_item("Clone")]
+pub trait Clone<Self>
+{
+    proof ImpliedClause0: (Self: Sized)
+    fn clone<'_0_1>;
+    non-dyn-compatible
+}
+
+// Full name: core::marker::Copy
+#[lang_item(Copy)]
+#[diagnostic_item("Copy")]
+pub trait Copy<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self: Clone)
+    non-dyn-compatible
+}
+
+// Full name: test_crate::Foo
+pub trait Foo<Self, Self_Size>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    proof ImpliedClause1: (Self_Size: Sized)
+    proof ImpliedClause2: (Self_Size: Copy)
+    vtable: test_crate::Foo::{vtable}<Self_Size>
+}
+
+// Full name: test_crate::Bar
+pub trait Bar<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+
+

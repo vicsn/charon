@@ -1,0 +1,9 @@
+error: GATs cannot work with the `--lift-associated-types` option (implied by `--preset=aeneas`). Either stop using this option or `--exclude` this trait.
+  --> tests/ui/associated_types/issue-1068-used-gat.rs:8:1
+   |
+ 8 | / pub trait Bar {
+ 9 | |     type Item<T>: Foo;
+10 | | }
+   | |_^
+
+ERROR Charon failed to translate this code (1 errors)
