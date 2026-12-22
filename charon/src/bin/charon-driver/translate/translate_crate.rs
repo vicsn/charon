@@ -599,6 +599,21 @@ impl<'tcx> TranslateCtx<'tcx> {
             names.methods.map_ref(|_| MethodStatus::default())
         });
 
+        // Hide the methods that `--exclude` names, from the trait and its impls.
+        for item in t.items(&self.hax_state) {
+            if !matches!(item.kind, hax::AssocKind::Fn { .. }) {
+                continue;
+            }
+            let src = TransItemSource::polymorphic(&item.def_id, TransItemSourceKind::Fun);
+            let name = self.translate_name(&src)?;
+            if self.opacity_for_name(&name).is_invisible() {
+                let method_id = *self.assoc_item_id_map[&item.def_id].as_method().unwrap();
+                self.method_status[trait_id][method_id] = MethodStatus::Hidden {
+                    rpitit_types: vec![],
+                };
+            }
+        }
+
         // `--lift-associated-types` can't express the associated type of an `impl Trait` returned
         // by a method when that type has generic parameters: we hide such methods instead.
         if !self.options.lift_associated_types.is_empty() {
@@ -717,9 +732,9 @@ impl<'tcx> TranslateCtx<'tcx> {
             raise_error!(
                 self,
                 span,
-                "Method `{name}` returns an `impl Trait` whose associated type has generic \
-                parameters, which `--lift-associated-types` can't handle; `--exclude` the trait \
-                or avoid calling this method."
+                "Method `{name}` is excluded, or returns an `impl Trait` whose associated type has \
+                generic parameters, which `--lift-associated-types` can't handle; `--exclude` the \
+                trait or avoid calling this method."
             );
         }
         self.mark_method_as_used(trait_id, method_id);
