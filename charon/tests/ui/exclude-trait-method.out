@@ -1,0 +1,115 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: test_crate::Shape
+trait Shape<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    fn area<'_0_1>;
+    vtable: test_crate::Shape::{vtable}
+}
+
+// Full name: test_crate::Square
+struct Square {
+  _0: u32,
+}
+
+// Full name: test_crate::{impl Shape for Square}::area
+fn area<'_0>(self: &'_0 Square) -> u32
+{
+    let _0: u32; // return
+    let self: &'1 Square; // arg #1
+
+    storage_live(_0)
+    _0 = copy (*self)._0
+    storage_dead(self)
+    return
+}
+
+// Full name: test_crate::{impl Shape for Square}
+impl "impl_Shape_for_Square" Shape for Square {
+    proof ImpliedClause0: (Square: MetaSized) = {built_in impl MetaSized for Square}
+    fn area<'_0_1> = area<'_0_1>
+    vtable: lazy
+}
+
+// Full name: test_crate::use_it
+fn use_it<'_0, T>(x: &'_0 T) -> u32
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Shape),
+    Outlives0: (T: '_0),
+{
+    let _0: u32; // return
+    let x: &'1 T; // arg #1
+    let _2: &'2 T; // anonymous local
+
+    storage_live(_0)
+    storage_live(_2)
+    _2 = &(*x)
+    _0 = TraitClause1::area<'3>(move _2)
+    ↳⚡ storage_dead(x)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(x)
+    return
+}
+
+// Full name: test_crate::main
+fn main()
+{
+    let _0: (); // return
+    let _1: u32; // anonymous local
+    let _2: &'1 Square; // anonymous local
+    let _3: &'2 Square; // anonymous local
+    let _4: &'3 Square; // anonymous local
+    let _5: &'4 Square; // anonymous local
+    let _6: &'7 Square; // anonymous local
+    let _7: Square; // anonymous local
+
+    storage_live(_5)
+    storage_live(_6)
+    storage_live(_7)
+    _7 = Square { _0: const 2u32 }
+    _6 = &_7
+    _5 = move _6
+    storage_live(_0)
+    storage_live(_4)
+    _0 = ()
+    storage_live(_1)
+    storage_live(_2)
+    storage_live(_3)
+    _4 = move _5
+    _3 = &(*_4)
+    _2 = &(*_3)
+    _1 = use_it<'6, Square>[{built_in impl Sized for Square}, impl_Shape_for_Square](move _2)
+    ↳⚡ storage_dead(_4)
+        unwind_continue
+    storage_dead(_2)
+    storage_dead(_3)
+    storage_dead(_1)
+    _0 = ()
+    storage_dead(_4)
+    storage_dead(_7)
+    storage_dead(_6)
+    storage_dead(_5)
+    return
+}
+
+
+

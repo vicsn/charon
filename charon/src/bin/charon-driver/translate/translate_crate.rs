@@ -599,14 +599,19 @@ impl<'tcx> TranslateCtx<'tcx> {
             names.methods.map_ref(|_| MethodStatus::default())
         });
 
-        // Hide the methods that `--exclude` names, from the trait and its impls.
+        // Hide the methods that `--exclude` names, from the trait and its impls. If the whole trait is
+        // invisible, its name already matches those of all its methods.
         for item in t.items(&self.hax_state) {
             if !matches!(item.kind, hax::AssocKind::Fn { .. }) {
                 continue;
             }
             let src = TransItemSource::polymorphic(&item.def_id, TransItemSourceKind::Fun);
             let name = self.translate_name(&src)?;
-            if self.opacity_for_name(&name).is_invisible() {
+            let mut trait_name = name.clone();
+            trait_name.name.pop();
+            if self.opacity_for_name(&name).is_invisible()
+                && !self.opacity_for_name(&trait_name).is_invisible()
+            {
                 let method_id = *self.assoc_item_id_map[&item.def_id].as_method().unwrap();
                 self.method_status[trait_id][method_id] = MethodStatus::Hidden {
                     rpitit_types: vec![],

@@ -1,0 +1,202 @@
+# Final LLBC before serialization:
+
+// Full name: core::marker::MetaSized
+#[fundamental]
+#[lang_item(MetaSized)]
+pub trait MetaSized<Self>
+
+// Full name: core::marker::Sized
+#[fundamental]
+#[lang_item(Sized)]
+pub trait Sized<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    non-dyn-compatible
+}
+
+struct () {}
+
+// Full name: core::marker::Destruct
+#[lang_item(Destruct)]
+pub trait Destruct<Self>
+{
+    fn drop_glue<'_0_1>;
+    non-dyn-compatible
+}
+
+struct (_, _)<A, B>
+where
+    TraitClause0: (A: Sized),
+{
+  _0: A,
+  _1: B,
+}
+
+// Full name: test_crate::Tr
+trait Tr<Self>
+{
+    proof ImpliedClause0: (Self: MetaSized)
+    vtable: test_crate::Tr::{vtable}
+}
+
+// Full name: test_crate::Trimmed
+struct Trimmed<T> {
+  _0: T,
+}
+
+// Full name: test_crate::Trimmed::{impl Destruct for Trimmed<T>}::drop_glue
+unsafe fn impl_Destruct_for_Trimmed::drop_glue<'_0, T>(_1: &'_0 mut Trimmed<T>)
+where
+    Outlives0: (T: '_0),
+{
+    let _0: (); // return
+    let _1: &'1 mut Trimmed<T>; // arg #1
+
+    storage_live(_0)
+    _0 = ()
+    drop[{built_in impl Destruct for T}::drop_glue<'2>] (*_1)._0
+    ↳⚡ storage_dead(_1)
+        unwind_continue
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::Kept
+struct Kept<T>
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Tr),
+{
+  _0: T,
+}
+
+// Full name: test_crate::Kept::{impl Destruct for Kept<T>[TraitClause0, TraitClause1]}::drop_glue
+unsafe fn impl_Destruct_for_Kept::drop_glue<'_0, T>(_1: &'_0 mut Kept<T>[TraitClause0, TraitClause1])
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Tr),
+    Outlives0: (T: '_0),
+{
+    let _0: (); // return
+    let _1: &'1 mut Kept<T>[TraitClause0, TraitClause1]; // arg #1
+
+    storage_live(_0)
+    _0 = ()
+    drop[{built_in impl Destruct for T}::drop_glue<'2>] (*_1)._0
+    ↳⚡ storage_dead(_1)
+        unwind_continue
+    storage_dead(_1)
+    return
+}
+
+// Full name: test_crate::use_them
+fn use_them<T>(x: T, y: T) -> (Trimmed<T>, Kept<T>[TraitClause0, TraitClause1])
+where
+    TraitClause0: (T: Sized),
+    TraitClause1: (T: Tr),
+{
+    let _0: (Trimmed<T>, Kept<T>[TraitClause0, TraitClause1]); // return
+    let x: T; // arg #1
+    let y: T; // arg #2
+    let _3: Trimmed<T>; // anonymous local
+    let _4: T; // anonymous local
+    let _5: Kept<T>[TraitClause0, TraitClause1]; // anonymous local
+    let _6: T; // anonymous local
+
+    storage_live(_0)
+    storage_live(_3)
+    storage_live(_4)
+    _4 = move x
+    _3 = Trimmed { _0: move _4 }
+    conditional_drop[{built_in impl Destruct for T}::drop_glue<'0>] _4
+    ↳⚡ conditional_drop[impl_Destruct_for_Trimmed::drop_glue<'2, T>] _3
+        ↳⚡ storage_dead(y)
+            storage_dead(x)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for T}::drop_glue<'5>] y
+        ↳⚡ storage_dead(y)
+            storage_dead(x)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for T}::drop_glue<'7>] x
+        ↳⚡ storage_dead(y)
+            storage_dead(x)
+            unwind_terminate
+        storage_dead(y)
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_4)
+    storage_live(_5)
+    storage_live(_6)
+    _6 = move y
+    _5 = Kept { _0: move _6 }
+    conditional_drop[{built_in impl Destruct for T}::drop_glue<'1>] _6
+    ↳⚡ conditional_drop[impl_Destruct_for_Kept::drop_glue<'4, T>[TraitClause0, TraitClause1]] _5
+        ↳⚡ storage_dead(y)
+            storage_dead(x)
+            unwind_terminate
+        conditional_drop[impl_Destruct_for_Trimmed::drop_glue<'2, T>] _3
+        ↳⚡ storage_dead(y)
+            storage_dead(x)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for T}::drop_glue<'5>] y
+        ↳⚡ storage_dead(y)
+            storage_dead(x)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for T}::drop_glue<'7>] x
+        ↳⚡ storage_dead(y)
+            storage_dead(x)
+            unwind_terminate
+        storage_dead(y)
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_6)
+    _0 = (move _3, move _5)
+    conditional_drop[impl_Destruct_for_Kept::drop_glue<'3, T>[TraitClause0, TraitClause1]] _5
+    ↳⚡ conditional_drop[impl_Destruct_for_Trimmed::drop_glue<'2, T>] _3
+        ↳⚡ storage_dead(y)
+            storage_dead(x)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for T}::drop_glue<'5>] y
+        ↳⚡ storage_dead(y)
+            storage_dead(x)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for T}::drop_glue<'7>] x
+        ↳⚡ storage_dead(y)
+            storage_dead(x)
+            unwind_terminate
+        storage_dead(y)
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_5)
+    conditional_drop[impl_Destruct_for_Trimmed::drop_glue<'6, T>] _3
+    ↳⚡ conditional_drop[{built_in impl Destruct for T}::drop_glue<'5>] y
+        ↳⚡ storage_dead(y)
+            storage_dead(x)
+            unwind_terminate
+        conditional_drop[{built_in impl Destruct for T}::drop_glue<'7>] x
+        ↳⚡ storage_dead(y)
+            storage_dead(x)
+            unwind_terminate
+        storage_dead(y)
+        storage_dead(x)
+        unwind_continue
+    storage_dead(_3)
+    conditional_drop[{built_in impl Destruct for T}::drop_glue<'8>] y
+    ↳⚡ conditional_drop[{built_in impl Destruct for T}::drop_glue<'7>] x
+        ↳⚡ storage_dead(y)
+            storage_dead(x)
+            unwind_terminate
+        storage_dead(y)
+        storage_dead(x)
+        unwind_continue
+    conditional_drop[{built_in impl Destruct for T}::drop_glue<'9>] x
+    ↳⚡ storage_dead(y)
+        storage_dead(x)
+        unwind_continue
+    storage_dead(y)
+    storage_dead(x)
+    return
+}
+
+
+

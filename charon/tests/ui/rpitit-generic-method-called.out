@@ -1,4 +1,4 @@
-error: Method `spawn` returns an `impl Trait` whose associated type has generic parameters, which `--lift-associated-types` can't handle; `--exclude` the trait or avoid calling this method.
+error: Method `spawn` is excluded, or returns an `impl Trait` whose associated type has generic parameters, which `--lift-associated-types` can't handle; `--exclude` the trait or avoid calling this method.
  --> tests/ui/rpitit-generic-method-called.rs:6:5
   |
 6 | /     fn spawn<F, T>(&self, f: F) -> impl Into<T>

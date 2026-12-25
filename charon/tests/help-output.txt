@@ -138,6 +138,9 @@ Options:
       --remove-unused-clauses
           Remove trait clauses that aren't ultimately used anywhere. This is potentially incorrect as sometimes the mere presence of a trait clause is used to justify an operation, e.g. copying `Copy` data using `unsafe`
 
+      --remove-unused-clauses-of <REMOVE_UNUSED_CLAUSES_OF>
+          Like `--remove-unused-clauses`, but only for the items that match one of the given name patterns, which use the same syntax as `--include`
+
       --remove-unused-self-clauses
           Trait method default bodies take a `Self: Trait` clause as parameter, so that they can be reused by multiple trait impls. This however causes trait definitions to be mutually recursive with their default methods. This flag removes `Self` clauses that aren't used to break this mutual recursion when possible
 
