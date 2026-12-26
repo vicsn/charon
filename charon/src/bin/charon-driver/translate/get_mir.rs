@@ -10,6 +10,7 @@ use rustc_middle::ty;
 use charon_lib::ast::*;
 use charon_lib::options::MirLevel;
 
+use super::fold_constant_branches::fold_constant_branches;
 use super::translate_ctx::ItemTransCtx;
 
 impl<'tcx> ItemTransCtx<'tcx, '_> {
@@ -39,213 +40,25 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
         let tcx = self.t_ctx.tcx;
         let mir_level = self.t_ctx.options.mir_level;
         let def_id = &item_ref.def_id;
-        let tracing_off = self.t_ctx.options.tracing_off;
         Ok(match get_mir_for_def_id_and_level(tcx, def_id, mir_level) {
-            Some(mut body) => {
-                if tracing_off {
-                    disable_tracing(tcx, &mut body);
-                }
+            Some(body) => {
                 let s = self.hax_state_with_id();
-                Some(if self.monomorphize() {
-                    let typing_env = s.typing_env();
+                let typing_env = s.typing_env();
+                let mut body = if self.monomorphize() {
                     let args = item_ref.rustc_args(s);
                     hax::substitute(tcx, typing_env, Some(args), body)
                 } else {
                     body
-                })
+                };
+                if self.t_ctx.options.fold_constant_branches
+                    && let hax::DefIdBase::Real(id) | hax::DefIdBase::Promoted(id, _) = def_id.base
+                {
+                    fold_constant_branches(tcx, typing_env, id, &mut body);
+                }
+                Some(body)
             }
             None => None,
         })
-    }
-}
-
-/// Whether this code comes from a macro of the `tracing` crate.
-fn is_from_tracing_macro(tcx: ty::TyCtxt<'_>, span: rustc_span::Span) -> bool {
-    span.macro_backtrace().any(|expn| {
-        expn.macro_def_id
-            .is_some_and(|id| tcx.crate_name(id.krate).as_str() == "tracing")
-    })
-}
-
-/// Make the comparisons `Level <= LevelFilter` of the macros of `tracing` (those of `tracing` and
-/// those of `log`, to which it may forward the events) return `false`, as they
-/// do when the features `max_level_off` of `tracing` and `log` are on, and jump to the code that runs then.
-/// The code that dispatches the event is then unreachable, so we do not translate it.
-fn disable_tracing<'tcx>(tcx: ty::TyCtxt<'tcx>, body: &mut mir::Body<'tcx>) {
-    use mir::visit::Visitor;
-    use mir::{BasicBlock, Operand, Rvalue, StatementKind, TerminatorKind};
-    use rustc_data_structures::fx::{FxHashMap, FxHashSet};
-
-    let is_tracing_type = |ty: ty::Ty<'tcx>, name: &str| {
-        ty.ty_adt_def().is_some_and(|adt| {
-            matches!(
-                tcx.crate_name(adt.did().krate).as_str(),
-                "tracing_core" | "log"
-            ) && tcx.item_name(adt.did()).as_str() == name
-        })
-    };
-    let calls: Vec<(BasicBlock, mir::Local, BasicBlock)> = body
-        .basic_blocks
-        .iter_enumerated()
-        .filter_map(|(id, block)| {
-            let term = block.terminator.as_ref()?;
-            let TerminatorKind::Call {
-                func,
-                destination,
-                target: Some(target),
-                ..
-            } = &term.kind
-            else {
-                return None;
-            };
-            let (fn_id, args) = func.const_fn_def()?;
-            let trait_id = tcx.trait_of_assoc(fn_id)?;
-            (tcx.lang_items().partial_ord_trait() == Some(trait_id)
-                && tcx.item_name(fn_id).as_str() == "le"
-                && is_tracing_type(args.type_at(0), "Level")
-                && is_tracing_type(args.type_at(1), "LevelFilter")
-                && is_from_tracing_macro(tcx, term.source_info.span))
-            .then_some((id, destination.as_local()?, *target))
-        })
-        .collect();
-
-    let is_level =
-        |ty: ty::Ty<'tcx>| is_tracing_type(ty, "Level") || is_tracing_type(ty, "LevelInner");
-    for &(id, result, target) in &calls {
-        // The booleans that we know, and the statements on the way to the code that runs.
-        let mut known: FxHashMap<mir::Local, bool> = FxHashMap::default();
-        known.insert(result, false);
-        let mut statements = Vec::new();
-        let mut visited: FxHashSet<BasicBlock> = FxHashSet::default();
-        let mut next = target;
-        while visited.insert(next) {
-            let block = &body.basic_blocks[next];
-            let mut block_known = known.clone();
-            for st in &block.statements {
-                if let StatementKind::Assign(assign) = &st.kind {
-                    let (place, rvalue) = &**assign;
-                    let value = match rvalue {
-                        Rvalue::Use(Operand::Copy(p) | Operand::Move(p), ..) => {
-                            p.as_local().and_then(|l| block_known.get(&l).copied())
-                        }
-                        Rvalue::Use(Operand::Constant(c), ..) if c.const_.ty().is_bool() => c
-                            .const_
-                            .try_to_scalar_int()
-                            .and_then(|i| i.try_to_bool().ok()),
-                        _ => None,
-                    };
-                    match (place.as_local(), value) {
-                        (Some(local), Some(value)) => {
-                            block_known.insert(local, value);
-                        }
-                        _ => {
-                            block_known.remove(&place.local);
-                        }
-                    }
-                }
-            }
-            let after = match &block.terminator().kind {
-                TerminatorKind::Goto { target } => *target,
-                TerminatorKind::FalseEdge { real_target, .. }
-                | TerminatorKind::FalseUnwind { real_target, .. } => *real_target,
-                TerminatorKind::SwitchInt { discr, targets } => {
-                    let discr = discr.place().and_then(|p| p.as_local());
-                    // `tracing` matches on the level to find the one of `log`, which it only
-                    // compares with the maximal level: all the branches lead to the same code.
-                    let is_level_match =
-                        is_from_tracing_macro(tcx, block.terminator().source_info.span)
-                            && block.statements.iter().any(|st| {
-                                let StatementKind::Assign(assign) = &st.kind else {
-                                    return false;
-                                };
-                                let Rvalue::Discriminant(p) = &assign.1 else {
-                                    return false;
-                                };
-                                assign.0.as_local() == discr
-                                    && is_level(p.ty(&body.local_decls, tcx).ty)
-                            });
-                    if let Some(value) = discr.and_then(|l| block_known.get(&l)) {
-                        targets.target_for_value(u128::from(*value))
-                    } else if is_level_match && let Some((_, target)) = targets.iter().next() {
-                        target
-                    } else {
-                        break;
-                    }
-                }
-                TerminatorKind::Call { .. }
-                    if let Some((_, result, target)) = calls.iter().find(|call| call.0 == next) =>
-                {
-                    block_known.insert(*result, false);
-                    *target
-                }
-                _ => break,
-            };
-            statements.extend(block.statements.iter().cloned());
-            known = block_known;
-            next = after;
-        }
-
-        // The locals that the code which runs then uses.
-        let mut used = MentionedLocals(FxHashSet::default());
-        let mut todo = vec![next];
-        let mut reachable: FxHashSet<BasicBlock> = FxHashSet::default();
-        while let Some(id) = todo.pop() {
-            if reachable.insert(id) {
-                let block = &body.basic_blocks[id];
-                used.visit_basic_block_data(id, block);
-                todo.extend(block.terminator().successors());
-            }
-        }
-
-        let block = &mut body.basic_blocks_mut()[id];
-        let term = block.terminator.as_mut().unwrap();
-        term.kind = TerminatorKind::Goto { target: next };
-        let source_info = term.source_info;
-        let value = Operand::Constant(Box::new(mir::ConstOperand {
-            span: source_info.span,
-            user_ty: None,
-            const_: mir::Const::from_bool(tcx, false),
-        }));
-        block.statements.push(mir::Statement::new(
-            source_info,
-            StatementKind::Assign(Box::new((
-                mir::Place::from(result),
-                Rvalue::Use(value, mir::WithRetag::No),
-            ))),
-        ));
-        block.statements.extend(statements);
-        // Remove the temporaries of the macro which nothing uses any more, for instance the
-        // operands of the comparison.
-        for st in block.statements.iter_mut().rev() {
-            let is_useless = match &st.kind {
-                StatementKind::Assign(assign) => {
-                    assign.0.as_local().is_some_and(|l| !used.0.contains(&l))
-                }
-                // Those only matter to the borrow checker.
-                StatementKind::FakeRead(..) | StatementKind::PlaceMention(..) => true,
-                _ => false,
-            };
-            if is_useless && is_from_tracing_macro(tcx, st.source_info.span) {
-                st.make_nop(true);
-            } else {
-                used.visit_statement(st, mir::Location::START);
-            }
-        }
-    }
-}
-
-/// Collects the locals that some code uses.
-struct MentionedLocals(rustc_data_structures::fx::FxHashSet<mir::Local>);
-impl<'tcx> mir::visit::Visitor<'tcx> for MentionedLocals {
-    fn visit_local(
-        &mut self,
-        local: mir::Local,
-        context: mir::visit::PlaceContext,
-        _location: mir::Location,
-    ) {
-        if context.is_use() {
-            self.0.insert(local);
-        }
     }
 }
 

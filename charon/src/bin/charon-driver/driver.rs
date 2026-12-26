@@ -219,7 +219,7 @@ pub fn run_rustc_driver() -> Result<Option<(TransformCtx, CliOpts)>, CharonFailu
         (
             options.inline_mut_closures,
             options.keep_called_closures,
-            options.tracing_off,
+            options.fold_constant_branches,
             options.inline,
             options.inline_mut,
             options.dissolve_traits,

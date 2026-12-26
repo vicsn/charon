@@ -183,11 +183,12 @@ pub struct CliOpts {
     #[clap(long)]
     #[serde(skip)]
     pub keep_called_closures: bool,
-    /// Translate the macros of the `tracing` crate as if its feature `max_level_off` was on: they
-    /// do nothing, and do not evaluate their fields.
+    /// Replace the branches whose condition is a constant on every target by jumps, and do not translate
+    /// the code that they exclude. The condition may call functions that have no side effect. This
+    /// applies for instance to the code that the features of a crate disable with a constant.
     #[clap(long)]
     #[serde(skip)]
-    pub tracing_off: bool,
+    pub fold_constant_branches: bool,
     /// Functions whose bodies `--inline-mut-closures` may use. Unlike with `--include`, they are
     /// opaque in the output: only the calls that hold a mutable borrow see the bodies. Works like
     /// `--include`, see the doc there.
@@ -849,8 +850,8 @@ pub struct TranslateOptions {
     pub inline_mut_closures: bool,
     /// Keep the closures that the function which defines them only calls.
     pub keep_called_closures: bool,
-    /// Translate the macros of `tracing` as if all its levels were disabled at compile time.
-    pub tracing_off: bool,
+    /// Replace the branches whose condition is a constant by jumps.
+    pub fold_constant_branches: bool,
     /// Functions to inline at each of their calls.
     pub inline: Vec<NamePattern>,
     /// Functions whose bodies are only available for inlining.
@@ -1094,7 +1095,7 @@ impl TranslateOptions {
             inline_mut,
             inline_mut_closures: options.inline_mut_closures,
             keep_called_closures: options.keep_called_closures,
-            tracing_off: options.tracing_off,
+            fold_constant_branches: options.fold_constant_branches,
             inline,
             models: options.models.clone(),
             mir_level,

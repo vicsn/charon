@@ -1,3 +1,4 @@
+pub mod fold_constant_branches;
 pub mod get_mir;
 pub mod resolve_path;
 pub mod translate_bodies;

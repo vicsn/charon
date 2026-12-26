@@ -251,7 +251,7 @@ fn translate_with_cargo(
         serde_json::to_string(&(
             options.inline_mut_closures,
             options.keep_called_closures,
-            options.tracing_off,
+            options.fold_constant_branches,
             &options.inline,
             &options.inline_mut,
             &options.dissolve_traits,
@@ -346,7 +346,7 @@ fn translate_without_cargo(mut options: CliOpts) -> anyhow::Result<ExitStatus> {
         serde_json::to_string(&(
             options.inline_mut_closures,
             options.keep_called_closures,
-            options.tracing_off,
+            options.fold_constant_branches,
             &options.inline,
             &options.inline_mut,
             &options.dissolve_traits,
