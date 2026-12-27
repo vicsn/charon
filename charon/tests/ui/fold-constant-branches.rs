@@ -1,3 +1,4 @@
+//@ charon-args=--fold-constant-branches
 // The code that a constant disables is not translated, even when the condition calls functions that
 // are not `const fn`. This is how `tracing` compiles its events out with its feature `max_level_off`.
 #![feature(core_intrinsics, const_eval_select)]

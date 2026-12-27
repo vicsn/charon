@@ -238,6 +238,12 @@ pub struct CliOpts {
     #[clap(long)]
     #[serde(default)]
     pub hide_allocator: bool,
+    /// Replace the branches whose condition is a constant on every target by jumps, and do not translate
+    /// the code that they exclude. The condition may call functions that have no side effect. This
+    /// applies for instance to the code that the features of a crate disable with a constant.
+    #[clap(long)]
+    #[serde(default)]
+    pub fold_constant_branches: bool,
     /// Don't translate doc comments.
     #[clap(long)]
     #[serde(default)]
@@ -850,6 +856,8 @@ pub struct TranslateOptions {
     pub hide_marker_traits: bool,
     /// Hide the `A` type parameter on standard library containers (`Box`, `Vec`, etc).
     pub hide_allocator: bool,
+    /// Replace the branches whose condition is a constant by jumps.
+    pub fold_constant_branches: bool,
     /// Don't translate doc comments.
     pub no_doc_comments: bool,
     /// List of traits to remove any mentions of. Influenced by `hide_marker_traits`,
@@ -1074,6 +1082,7 @@ impl TranslateOptions {
             collect_instantiated_layouts: options.collect_instantiated_layouts,
             hide_marker_traits: options.hide_marker_traits,
             hide_allocator: options.hide_allocator,
+            fold_constant_branches: options.fold_constant_branches,
             no_doc_comments: options.no_doc_comments,
             hide_traits,
             remove_unused_clauses: options.remove_unused_clauses,

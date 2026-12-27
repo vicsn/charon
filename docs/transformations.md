@@ -33,6 +33,21 @@ Note that today this is implemented by calling `IndexMap::remove` to remove the 
 newtype-indexed maps we have in Charon, which can cause annoying footguns. See
 https://github.com/AeneasVerif/charon/issues/490.
 
+## `--fold-constant-branches`
+
+This option replaces each branch whose condition is a constant by a jump, and removes the computation
+of the condition. Charon then does not translate the code that the branch excludes. The condition may
+call functions that are not `const fn`, for instance overloaded comparisons. This applies to code such as
+```rust
+if Level::Debug <= STATIC_MAX_LEVEL { .. }
+```
+where a Cargo feature of a dependency sets `STATIC_MAX_LEVEL`.
+
+A condition is a constant if we can interpret all of its computation without a side effect, a panic, or
+a value that depends on the size of `usize`. The other branches stay as they are. Note that this
+evaluates the assertions on constants, such as `assert!(f(3) == 4)`: a tool that must check them itself
+should not use this option.
+
 ## `--remove-associated-types`
 
 This option takes a pattern, and transforms the associated types of all the traits that match the

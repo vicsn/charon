@@ -131,6 +131,9 @@ Options:
       --hide-allocator
           Hide the `A` type parameter on standard library containers (`Box`, `Vec`, etc)
 
+      --fold-constant-branches
+          Replace the branches whose condition is a constant on every target by jumps, and do not translate the code that they exclude. The condition may call functions that have no side effect. This applies for instance to the code that the features of a crate disable with a constant
+
       --no-doc-comments
           Don't translate doc comments
 

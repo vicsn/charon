@@ -9,6 +9,7 @@ use rustc_middle::ty;
 
 use charon_lib::ast::*;
 
+use super::fold_constant_branches::fold_constant_branches;
 use super::translate_ctx::ItemTransCtx;
 
 impl<'tcx> ItemTransCtx<'tcx, '_> {
@@ -42,7 +43,14 @@ impl<'tcx> ItemTransCtx<'tcx, '_> {
                 let s = self.frontend_state_with_id();
                 let typing_env = s.typing_env();
                 let args = item_ref.rustc_args(s);
-                Some(front::substitute(tcx, typing_env, Some(args), body))
+                let mut body = front::substitute(tcx, typing_env, Some(args), body);
+                if self.t_ctx.options.fold_constant_branches
+                    && let front::DefIdBase::Real(id) | front::DefIdBase::Promoted(id, _) =
+                        def_id.base
+                {
+                    fold_constant_branches(tcx, typing_env, id, &mut body);
+                }
+                Some(body)
             }
             None => None,
         })
